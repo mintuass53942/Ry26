@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <meta name="description" content="রায়গড় সনাতনী সংঘের ২০২৬ কীর্তনের আয়-ব্যয় হিসাব সংরক্ষণের ১০০% অফলাইন PWA অ্যাপ">
+  <title>রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬ আয়-ব্যয় হিসাব</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="app-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5C13.6 5.2 14.5 7.4 14.5 9.4C14.5 11.2 13.4 12.6 12 12.6C10.6 12.6 9.5 11.2 9.5 9.4C9.5 7.4 10.4 5.2 12 2.5Z" fill="#FEF08A"/>
+            <path d="M5.5 13.2C5.5 17.1 8.4 20 12 20C15.6 20 18.5 17.1 18.5 13.2H5.5Z" fill="#FBBF24"/>
+            <path d="M4 13.2H20" stroke="#FFFBEB" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="headerTitle" class="brand-title">রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬ আয়-ব্যয় হিসাব</h1>
+          <div class="brand-sub">
+            <span class="offline-dot"></span>
+            <span id="offlineStatusText">১০০% অফলাইন প্রস্তুত</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" id="installPwaBtn" class="pill-btn" style="display:none;" data-i18n="installApp">অ্যাপ ইনস্টল</button>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" id="langBnBtn" class="lang-btn active">বাং</button>
+          <button type="button" id="langEnBtn" class="lang-btn">EN</button>
+        </div>
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Dark mode toggle">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view-section active">
+      <!-- Date Bar at top of scrollable Home Page -->
+      <div class="date-bar">
+        <div class="date-today-info">
+          <div class="date-cal-badge" aria-hidden="true">📅</div>
+          <div>
+            <div class="date-label-small" data-i18n="todayLabel">আজকের তারিখ</div>
+            <div id="todayDateValue" class="date-value-main"></div>
+          </div>
+        </div>
+        <div class="date-filter-pills">
+          <button type="button" id="dateFilterAll" class="pill-btn active" data-i18n="filterAll2026">সকল ২০২৬</button>
+          <button type="button" id="dateFilterToday" class="pill-btn" data-i18n="filterToday">আজ</button>
+          <button type="button" id="dateFilterCustom" class="pill-btn" data-i18n="filterCustom">নির্দিষ্ট তারিখ</button>
+          <input type="date" id="homeCustomDateInput" class="date-input-inline" style="display:none;">
+        </div>
+      </div>
+
+      <!-- Colorful Summary Cards -->
+      <div class="summary-grid">
+        <div class="summary-card card-income">
+          <div class="summary-card-top">
+            <span data-i18n="totalIncome">মোট আয়</span>
+            <span>📥</span>
+          </div>
+          <div id="homeIncomeVal" class="summary-amount">৳০</div>
+        </div>
+
+        <div class="summary-card card-expense">
+          <div class="summary-card-top">
+            <span data-i18n="totalExpense">মোট ব্যয়</span>
+            <span>📤</span>
+          </div>
+          <div id="homeExpenseVal" class="summary-amount">৳০</div>
+        </div>
+
+        <div class="summary-card card-balance">
+          <div class="summary-card-top">
+            <span data-i18n="netBalance">বর্তমান স্থিতি</span>
+            <span>💰</span>
+          </div>
+          <div id="homeBalanceVal" class="summary-amount">৳০</div>
+          <div id="homeBalanceSub" class="summary-sub" data-i18n="surplusText">উদ্বৃত্ত তহবিল</div>
+        </div>
+
+        <div class="summary-card card-count">
+          <div class="summary-card-top">
+            <span data-i18n="txCountLabel">মোট লেনদেন</span>
+            <span>🧾</span>
+          </div>
+          <div id="homeCountVal" class="summary-amount">০</div>
+          <div class="summary-sub" data-i18n="entriesSub">টি লিপিবদ্ধ হিসাব</div>
+        </div>
+      </div>
+
+      <!-- Quick Add Actions -->
+      <div class="quick-actions">
+        <button type="button" id="quickAddIncome" class="action-btn btn-add-income" data-i18n="addIncome">+ নতুন আয়</button>
+        <button type="button" id="quickAddExpense" class="action-btn btn-add-expense" data-i18n="addExpense">+ নতুন ব্যয়</button>
+      </div>
+
+      <!-- Ratio Visual -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="ratioTitle">আয় বনাম ব্যয়ের অনুপাত</h2>
+        </div>
+        <div class="ratio-bar-track">
+          <div id="ratioIncomeBar" class="ratio-fill-income" style="width:50%"></div>
+          <div id="ratioExpenseBar" class="ratio-fill-expense" style="width:50%"></div>
+        </div>
+        <div class="ratio-legend">
+          <span id="ratioIncomeLabel">মোট আয়: ৫০%</span>
+          <span id="ratioExpenseLabel">মোট ব্যয়: ৫০%</span>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="recentTitle">সাম্প্রতিক লেনদেন</h2>
+          <button type="button" id="seeAllBtn" class="link-btn" data-i18n="seeAll">সকল হিসাব দেখুন →</button>
+        </div>
+        <div id="homeRecentList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- LEDGER VIEW -->
+    <section id="view-ledger" class="view-section">
+      <div class="filter-bar">
+        <input type="search" id="ledgerSearch" class="search-input" placeholder="নাম, খাত বা ধরন দিয়ে অনুসন্ধান করুন...">
+        <div class="filter-row">
+          <select id="ledgerTypeFilter" class="select-input">
+            <option value="all" data-i18n="allTypes">সকল ধরন</option>
+            <option value="income" data-i18n="incomeOnly">কেবল আয়</option>
+            <option value="expense" data-i18n="expenseOnly">কেবল ব্যয়</option>
+          </select>
+          <select id="ledgerCatFilter" class="select-input"></select>
+        </div>
+      </div>
+      <div id="ledgerList" class="tx-list"></div>
+    </section>
+
+    <!-- REPORTS VIEW -->
+    <section id="view-reports" class="view-section">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="reportTitle">২০২৬ কীর্তন চূড়ান্ত আর্থিক প্রতিবেদন</h2>
+        </div>
+        <div class="summary-grid" style="margin-bottom:0;">
+          <div class="summary-card card-income">
+            <div class="summary-card-top"><span data-i18n="totalIncome">মোট আয়</span></div>
+            <div id="repIncome" class="summary-amount">৳০</div>
+          </div>
+          <div class="summary-card card-expense">
+            <div class="summary-card-top"><span data-i18n="totalExpense">মোট ব্যয়</span></div>
+            <div id="repExpense" class="summary-amount">৳০</div>
+          </div>
+        </div>
+        <div class="summary-card card-balance" style="margin-top:10px;">
+          <div class="summary-card-top"><span data-i18n="netBalance">বর্তমান স্থিতি</span></div>
+          <div id="repBalance" class="summary-amount">৳০</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="catIncomeTitle">খাতভিত্তিক আয় বিশ্লেষণ</h2>
+        </div>
+        <div id="reportIncomeCats"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="catExpenseTitle">খাতভিত্তিক ব্যয় বিশ্লেষণ</h2>
+        </div>
+        <div id="reportExpenseCats"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="whatsappToolsTitle">হোয়াটসঅ্যাপ প্রতিবেদন</h2>
+          <div class="date-filter-pills">
+            <button type="button" id="waFilterAll" class="pill-btn active" data-i18n="filterAll2026">সকল ২০২৬</button>
+            <button type="button" id="waFilterToday" class="pill-btn" data-i18n="filterToday">আজ</button>
+          </div>
+        </div>
+        <pre id="whatsappReportPreview" style="white-space:pre-wrap;font-family:inherit;font-size:0.82rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:12px;padding:12px;margin-bottom:12px;color:var(--text-main);line-height:1.55;"></pre>
+        <div class="wa-btn-row">
+          <button type="button" id="copyWhatsappBtn" class="action-btn btn-add-income" data-i18n="btnCopyWhatsapp">📋 হোয়াটসঅ্যাপ প্রতিবেদন কপি করুন</button>
+          <button type="button" id="pdfReportBtn" class="btn-outline" data-i18n="btnPdfReport">📄 PDF সেভ / প্রিন্ট</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button type="button" class="nav-item active" data-tab="home">
+      <span class="nav-icon">🏠</span>
+      <span data-i18n="navHome">হোম</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="ledger">
+      <span class="nav-icon">📒</span>
+      <span data-i18n="navLedger">হিসাব খাতা</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="reports">
+      <span class="nav-icon">📊</span>
+      <span data-i18n="navReport">প্রতিবেদন</span>
+    </button>
+  </nav>
+
+  <!-- Add/Edit Modal -->
+  <div id="entryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="entryModalTitle" class="modal-title">নতুন হিসাব লিপিবদ্ধ করুন</h3>
+        <button type="button" id="closeEntryModalBtn" class="mini-btn">✕</button>
+      </div>
+      <form id="entryForm">
+        <div class="form-group">
+          <div class="type-toggle">
+            <button type="button" id="typeBtnIncome" class="type-btn income active" data-i18n="typeIncome">আয় (+)</button>
+            <button type="button" id="typeBtnExpense" class="type-btn expense" data-i18n="typeExpense">ব্যয় (−)</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="entryDate" data-i18n="lblDate">তারিখ</label>
+          <input type="date" id="entryDate" class="text-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="entryCategorySelect" data-i18n="lblCategorySelect">খাত নির্বাচন</label>
+          <input type="text" id="entryCategorySelect" class="text-input" list="categorySuggestions" required autocomplete="off">
+          <datalist id="categorySuggestions"></datalist>
+          <div id="categoryChipsWrap" class="cat-chips-wrap"></div>
+        </div>
+        <!-- Income-specific: Person's Name -->
+        <div class="form-group" id="incomePersonGroup">
+          <label class="form-label" for="entryPersonName" data-i18n="lblPersonName">ব্যক্তির নাম</label>
+          <input type="text" id="entryPersonName" class="text-input" autocomplete="off">
+        </div>
+        <!-- Expense-specific: Category Type -->
+        <div class="form-group" id="expenseTypeGroup" style="display:none;">
+          <label class="form-label" for="entryExpenseType" data-i18n="lblExpenseType">খাতের ধরন</label>
+          <input type="text" id="entryExpenseType" class="text-input" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="entryAmount" data-i18n="lblAmount">টাকার পরিমাণ (৳)</label>
+          <input type="number" id="entryAmount" class="text-input" min="1" step="any" required>
+          <div id="numpadGrid" class="numpad-grid" aria-label="Numeric Keypad">
+            <button type="button" class="numpad-key" data-numpad="1">1</button>
+            <button type="button" class="numpad-key" data-numpad="2">2</button>
+            <button type="button" class="numpad-key" data-numpad="3">3</button>
+            <button type="button" class="numpad-key" data-numpad="4">4</button>
+            <button type="button" class="numpad-key" data-numpad="5">5</button>
+            <button type="button" class="numpad-key" data-numpad="6">6</button>
+            <button type="button" class="numpad-key" data-numpad="7">7</button>
+            <button type="button" class="numpad-key" data-numpad="8">8</button>
+            <button type="button" class="numpad-key" data-numpad="9">9</button>
+            <button type="button" class="numpad-key" data-numpad="00">00</button>
+            <button type="button" class="numpad-key" data-numpad="0">0</button>
+            <button type="button" class="numpad-key key-clear" data-numpad="back">⌫</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" data-i18n="saveBtn">হিসাব সংরক্ষণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="confirmTitle" class="modal-title" data-i18n="confirmDeleteTitle">নিশ্চিতকরণ সতর্কবার্তা</h3>
+      </div>
+      <p id="confirmMessage" style="margin-bottom:16px;font-size:0.9rem;"></p>
+      <div class="quick-actions" style="margin-bottom:0;">
+        <button type="button" id="confirmCancelBtn" class="btn-outline" data-i18n="btnCancel">বাতিল</button>
+        <button type="button" id="confirmOkBtn" class="action-btn btn-add-expense" data-i18n="btnConfirm">হ্যাঁ, মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
