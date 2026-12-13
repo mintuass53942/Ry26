@@ -920,7 +920,8 @@ html, body {
   padding: 2px 7px;
   border-radius: 999px;
   background: var(--bg-subtle);
-  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  color: var(--emerald-main);
 }
 
 .folder-total {
@@ -1053,4 +1054,399 @@ html, body {
   .wa-btn-row {
     grid-template-columns: 1fr;
   }
+}
+
+/* Cash Denomination Counter (টাকা গণনা) */
+.counter-hero {
+  background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.counter-hero-label {
+  font-size: 0.78rem;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.counter-hero-total {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.counter-hero-notes {
+  text-align: right;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+
+.denom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.denom-row {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.denom-note-badge {
+  min-width: 68px;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .denom-note-badge {
+  background: #064e3b;
+  color: #a7f3d0;
+  border-color: #059669;
+}
+
+.denom-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.denom-step-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.denom-step-btn.plus {
+  background: var(--emerald-main);
+  color: #ffffff;
+  border-color: var(--emerald-main);
+}
+
+.denom-step-btn.minus {
+  color: #e11d48;
+}
+
+.denom-count-input {
+  width: 52px;
+  text-align: center;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-main);
+}
+
+.denom-result {
+  text-align: right;
+  min-width: 92px;
+  flex-shrink: 0;
+}
+
+.denom-subtotal {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--income-color);
+}
+
+.denom-delta {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.denom-delta.pos { color: #059669; }
+.denom-delta.neg { color: #e11d48; }
+
+/* Budget, 2025 Comparison & Advance/Due Tracker */
+.budget-alert-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.budget-alert-box.ok { background: #ecfdf5; color: #065f46; }
+.budget-alert-box.warn { background: #fffbeb; color: #b45309; }
+.budget-alert-box.over { background: #ffe4e6; color: #be123c; }
+
+[data-theme="dark"] .budget-alert-box.ok { background: #064e3b; color: #a7f3d0; }
+[data-theme="dark"] .budget-alert-box.warn { background: #451a03; color: #fde68a; }
+[data-theme="dark"] .budget-alert-box.over { background: #4c0519; color: #fda4af; }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.compare-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.compare-pct {
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.compare-pct.up { color: #059669; }
+.compare-pct.down { color: #e11d48; }
+
+.contract-item {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 8px;
+  background: var(--bg-input);
+}
+
+.contract-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+}
+
+.contract-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.contract-due {
+  color: #e11d48;
+  font-weight: 800;
+}
+
+/* Members Fixed Pranami & Due Tracker */
+.member-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.member-summary-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.member-summary-val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.member-summary-val.due { color: #e11d48; }
+.member-summary-val.paid { color: #059669; }
+
+.member-default-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.member-default-row .text-input {
+  flex: 1;
+}
+
+.member-filter-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.member-due-item {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 8px;
+  background: var(--bg-input);
+}
+
+.member-due-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.member-due-name {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.member-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  align-items: end;
+}
+
+.member-mini-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.member-mini-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.due-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 6px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.due-badge.due { background: #ffe4e6; color: #be123c; }
+.due-badge.paid { background: #ecfdf5; color: #065f46; }
+.due-badge.unset { background: var(--bg-subtle); color: var(--text-muted); }
+
+[data-theme="dark"] .due-badge.due { background: #4c0519; color: #fda4af; }
+[data-theme="dark"] .due-badge.paid { background: #064e3b; color: #a7f3d0; }
+
+/* Emergency Fund & Expense Dues */
+.emergency-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.emergency-box.alert-active {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.emergency-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.emergency-total-badge {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+}
+
+[data-theme="dark"] .emergency-total-badge {
+  background: #451a03;
+  color: #fde68a;
+}
+
+/* Collapsible Panel Cards (ভাঁজ করা পেজ/কার্ড) */
+.panel-header.collapsible {
+  cursor: pointer;
+  user-select: none;
+}
+
+.collapse-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--emerald-main);
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.panel-card.collapsed {
+  padding-bottom: 14px;
+}
+
+.panel-card.collapsed .panel-header {
+  margin-bottom: 0;
+}
+
+.panel-card.collapsed > *:not(.panel-header) {
+  display: none !important;
+}
+
+.panel-card.collapsed .collapse-chevron {
+  transform: rotate(-90deg);
+}
+
+.card-due-summary {
+  background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+  color: #ffffff;
 }

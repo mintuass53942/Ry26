@@ -3,6 +3,9 @@
 
   const STORAGE_KEY = 'raygarh_kirtan_2026_entries_v1';
   const PREFS_KEY = 'raygarh_kirtan_2026_prefs_v1';
+  const COUNTER_KEY = 'raygarh_kirtan_2026_counter_v1';
+  const EXTRAS_KEY = 'raygarh_kirtan_2026_extras_v1';
+  const DENOMS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
 
   const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   const BN_MONTHS = [
@@ -19,7 +22,7 @@
   const CATEGORIES = {
     income: [
       { id: 'inc_member', bn: 'রায়গড় সনাতনী সংঘের সদস্যদের প্রণামী', en: "Raygarh Sangha Members' Pronami" },
-      { id: 'inc_raygarh', bn: 'রায়গড় গ্রামবাসীর প্রণামী', en: "Raygarh Village Residents' Pronami" },
+      { id: 'inc_raygarh', bn: 'রায়গড় গ্রামবাসী ও শুভাকাঙ্ক্ষীদের প্রণামী', en: "Raygarh Residents & Well-Wishers' Pronami" },
       { id: 'inc_other_villages', bn: 'বিভিন্ন গ্রামের প্রণামী', en: "Other Villages' Pronami" },
       { id: 'inc_prasad', bn: 'প্রসাদ ও ভোগ অনুদান', en: 'Prasad & Bhog Donation' },
       { id: 'inc_box', bn: 'প্রণামী বাক্স ও অস্থায়ী স্টল', en: 'Donation Box & Stalls' },
@@ -61,6 +64,54 @@
       navHome: 'হোম',
       navLedger: 'হিসাব খাতা',
       navReport: 'প্রতিবেদন',
+      navCounter: 'টাকা গণনা',
+      counterTotalLabel: 'গণনাকৃত মোট টাকা',
+      counterNotesUnit: 'টি নোট',
+      counterToIncome: '+ আয়ে যোগ করুন',
+      counterReset: 'সব শূন্য (০) করুন',
+      counterAddedLbl: 'যোগ:',
+      counterSubLbl: 'বিয়োগ:',
+      counterResetDone: 'টাকা গণনার হিসাব শূন্য (০) করা হয়েছে।',
+      budgetTitle: 'বাজেট বনাম প্রকৃত ব্যয় সতর্কবার্তা',
+      lblBudgetLimit: '২০২৬ মোট ব্যয় বাজেট (৳)',
+      compareTitle: '২০২৫ বনাম ২০২৬ তুলনা',
+      lblPrevIncome: '২০২৫ মোট আয় (৳)',
+      lblPrevExpense: '২০২৫ মোট ব্যয় (৳)',
+      memberDueTitle: 'সদস্যদের নির্ধারিত প্রণামী ও বকেয়া',
+      lblMemberFixedSum: 'মোট নির্ধারিত',
+      lblMemberPaidSum: 'মোট প্রদেয়',
+      lblMemberDueSum: 'মোট বকেয়া',
+      btnAddMember: '+ সদস্য যোগ করুন',
+      memberFilterAll: 'সকল সদস্য',
+      memberFilterDue: 'শুধু বকেয়া',
+      btnCopyMemberDue: '📋 বকেয়া তালিকা কপি',
+      toastMemberDueCopied: 'সদস্যদের বকেয়া তালিকা কপি হয়েছে!',
+      purchaseTitle: 'পূজা ও ভোগের মালামাল বিক্রয় (প্রাপ্তি ও বকেয়া)',
+      lblPurchaseFixedSum: 'মোট নির্ধারিত',
+      lblPurchasePaidSum: 'প্রাপ্তি (আয়ে যুক্ত)',
+      lblPurchaseDueSum: 'মোট বকেয়া',
+      btnAddPurchase: '+ মালামাল যোগ করুন',
+      btnCopyPurchaseWa: '📋 বকেয়া কপি',
+      toastPurchaseCopied: 'পূজা ও ভোগ বিক্রয়ের তালিকা কপি হয়েছে!',
+      dueBalanceTitle: 'বকেয়া টাকার স্থিতি',
+      bankTitle: 'ব্যাংক হিসাব (জমা ও উত্তোলন)',
+      lblBankDepositSum: 'মোট জমা',
+      lblBankWithdrawSum: 'মোট উত্তোলন',
+      lblBankBalanceSum: 'ব্যাংক ব্যালেন্স',
+      btnAddBankTx: '+ ব্যাংক হিসাব যোগ করুন',
+      btnCopyBankWa: '📋 ব্যাংক রিপোর্ট কপি',
+      toastBankCopied: 'ব্যাংক হিসাবের রিপোর্ট কপি হয়েছে!',
+      emergencyTitle: 'ইমারজেন্সি ফান্ড (বাজেট ঘাটতি পূরণ)',
+      btnAddEmergency: '+ ইমারজেন্সি ফান্ড যোগ করুন',
+      expDueTitle: 'ব্যয়ের খাতভিত্তিক বকেয়া (বাকি হিসাব)',
+      btnAddExpDue: '+ ব্যয়ের বকেয়া যোগ',
+      btnCopyExpDue: '📋 ব্যয় বকেয়া কপি',
+      toastExpDueCopied: 'ব্যয়ের বকেয়া তালিকা কপি হয়েছে!',
+      lblBankOpening: 'ব্যাংকে নির্ধারিত / পূর্বের স্থিতি (৳)',
+      btnBackupJson: 'ব্যাকআপ (JSON)',
+      btnRestoreJson: 'রিস্টোর (JSON)',
+      toastRestored: 'ব্যাকআপ থেকে ডেটা সফলভাবে পুনরুদ্ধার করা হয়েছে।',
+      toastBadFile: 'দুঃখিত, ফাইলটি সঠিক JSON ব্যাকআপ নয়।',
       searchPlaceholder: 'নাম, খাত বা ধরন দিয়ে অনুসন্ধান করুন...',
       allTypes: 'সকল ধরন',
       incomeOnly: 'কেবল আয়',
@@ -123,6 +174,54 @@
       navHome: 'Home',
       navLedger: 'Ledger',
       navReport: 'Reports',
+      navCounter: 'Cash Counter',
+      counterTotalLabel: 'Counted Total',
+      counterNotesUnit: 'notes',
+      counterToIncome: '+ Add to Income',
+      counterReset: 'Reset All (0)',
+      counterAddedLbl: 'Added:',
+      counterSubLbl: 'Sub:',
+      counterResetDone: 'Cash counter reset to zero.',
+      budgetTitle: 'Budget vs. Actual Expense Alert',
+      lblBudgetLimit: '2026 Total Expense Budget (৳)',
+      compareTitle: '2025 vs. 2026 Comparison',
+      lblPrevIncome: '2025 Total Income (৳)',
+      lblPrevExpense: '2025 Total Expense (৳)',
+      memberDueTitle: "Members' Fixed Pranami & Due",
+      lblMemberFixedSum: 'Total Fixed',
+      lblMemberPaidSum: 'Total Paid',
+      lblMemberDueSum: 'Total Due',
+      btnAddMember: '+ Add Member',
+      memberFilterAll: 'All Members',
+      memberFilterDue: 'Due Only',
+      btnCopyMemberDue: '📋 Copy Due List',
+      toastMemberDueCopied: 'Member due list copied!',
+      purchaseTitle: 'Puja & Bhog Sale (Received vs. Due)',
+      lblPurchaseFixedSum: 'Total Fixed',
+      lblPurchasePaidSum: 'Received (In Income)',
+      lblPurchaseDueSum: 'Total Due',
+      btnAddPurchase: '+ Add Item',
+      btnCopyPurchaseWa: '📋 Copy Due',
+      toastPurchaseCopied: 'Puja & Bhog sale list copied!',
+      dueBalanceTitle: 'Due Balance',
+      bankTitle: 'Bank Account (Deposit & Withdrawal)',
+      lblBankDepositSum: 'Total Deposit',
+      lblBankWithdrawSum: 'Total Withdraw',
+      lblBankBalanceSum: 'Bank Balance',
+      btnAddBankTx: '+ Add Bank Entry',
+      btnCopyBankWa: '📋 Copy Bank Report',
+      toastBankCopied: 'Bank report copied!',
+      emergencyTitle: 'Emergency Fund (Budget Shortfall)',
+      btnAddEmergency: '+ Add Emergency Fund',
+      expDueTitle: 'Expense Category Dues (Unpaid)',
+      btnAddExpDue: '+ Add Expense Due',
+      btnCopyExpDue: '📋 Copy Expense Dues',
+      toastExpDueCopied: 'Expense dues list copied!',
+      lblBankOpening: 'Bank Fixed / Opening Balance (৳)',
+      btnBackupJson: 'Backup (JSON)',
+      btnRestoreJson: 'Restore (JSON)',
+      toastRestored: 'Backup restored successfully.',
+      toastBadFile: 'Invalid JSON backup file.',
       searchPlaceholder: 'Search by name, category or type...',
       allTypes: 'All Types',
       incomeOnly: 'Income Only',
@@ -165,6 +264,32 @@
     }
   };
 
+  const DEFAULT_MEMBERS_2026 = [
+    { id: 'mb_1', name: 'কাজল কান্তি দাস', fixed: 0, paid: 10000 },
+    { id: 'mb_2', name: 'ঝলক পাল', fixed: 0, paid: 1 },
+    { id: 'mb_3', name: 'অসিত শর্মা', fixed: 0, paid: 1 },
+    { id: 'mb_4', name: 'শ্যামল পাল', fixed: 0, paid: 1 },
+    { id: 'mb_5', name: 'দিসু চন্দ্র নাথ', fixed: 0, paid: 1000 },
+    { id: 'mb_6', name: 'নিপেন গং', fixed: 0, paid: 3500 },
+    { id: 'mb_7', name: 'প্রসেনজিৎ কর', fixed: 0, paid: 1 },
+    { id: 'mb_8', name: 'গৌরা রঞ্জন কর', fixed: 0, paid: 1 },
+    { id: 'mb_9', name: 'সমর রঞ্জন কর', fixed: 0, paid: 1 },
+    { id: 'mb_10', name: 'নির্মল কান্তি দে', fixed: 0, paid: 5000 },
+    { id: 'mb_11', name: 'প্রহল্লাদ দেবনাথ', fixed: 0, paid: 500 },
+    { id: 'mb_12', name: 'প্রভাস দেবনাথ', fixed: 0, paid: 10000 },
+    { id: 'mb_13', name: 'শংকর পাল', fixed: 0, paid: 2500 },
+    { id: 'mb_14', name: 'উৎপল পাল', fixed: 0, paid: 1 },
+    { id: 'mb_15', name: 'নরেন্দ্র দেবনাথ', fixed: 0, paid: 2050 },
+    { id: 'mb_16', name: 'বীরেন্দ্র দেবনাথ', fixed: 0, paid: 10000 },
+    { id: 'mb_17', name: 'হীরা লাল মোহান্ত', fixed: 0, paid: 1 },
+    { id: 'mb_18', name: 'প্রিতম শর্ম্মা', fixed: 0, paid: 2020 },
+    { id: 'mb_19', name: 'মহেশ দেবনাথ', fixed: 0, paid: 1500 },
+    { id: 'mb_20', name: 'মনোরঞ্জন দেবনাথ', fixed: 0, paid: 8000 },
+    { id: 'mb_21', name: 'মণিলাল শর্ম্মা', fixed: 0, paid: 2000 },
+    { id: 'mb_22', name: 'নগেন্দ্র দেবনাথ', fixed: 0, paid: 1500 },
+    { id: 'mb_23', name: 'মিহির লাল মোহান্ত', fixed: 0, paid: 2000 }
+  ];
+
   function getTodayISO() {
     const now = new Date();
     const y = now.getFullYear();
@@ -205,6 +330,9 @@
 
   const savedPrefs = readStorage(PREFS_KEY, { lang: 'bn', theme: 'light' });
   const savedEntries = readStorage(STORAGE_KEY, null);
+  const defaultCounter = DENOMS.reduce((acc, d) => { acc[d] = 0; return acc; }, {});
+  const savedCounter = readStorage(COUNTER_KEY, null);
+  const savedExtras = readStorage(EXTRAS_KEY, { budgetLimit: 0, prevIncome: 0, prevExpense: 0, contracts: [] });
 
   const state = {
     lang: savedPrefs.lang === 'en' ? 'en' : 'bn',
@@ -212,11 +340,27 @@
     activeTab: 'home',
     homeDateMode: 'all',
     waMode: 'all',
+    memberDueFilter: 'all',
     homeCustomDate: getTodayISO(),
     entries: Array.isArray(savedEntries) ? savedEntries : defaultSampleEntries(),
     editingId: null,
     formType: 'income',
     confirmCallback: null,
+    counter: savedCounter && typeof savedCounter === 'object' ? { ...defaultCounter, ...savedCounter } : { ...defaultCounter },
+    counterAdded: DENOMS.reduce((acc, d) => { acc[d] = 0; return acc; }, {}),
+    counterRemoved: DENOMS.reduce((acc, d) => { acc[d] = 0; return acc; }, {}),
+    extras: {
+      budgetLimit: Number(savedExtras.budgetLimit) || 0,
+      prevIncome: Number(savedExtras.prevIncome) || 0,
+      prevExpense: Number(savedExtras.prevExpense) || 0,
+      contracts: Array.isArray(savedExtras.contracts) ? savedExtras.contracts : [],
+      memberDues: Array.isArray(savedExtras.memberDues) ? savedExtras.memberDues : DEFAULT_MEMBERS_2026.map((m) => ({ ...m })),
+      purchases: Array.isArray(savedExtras.purchases) ? savedExtras.purchases : [],
+      bankTxs: Array.isArray(savedExtras.bankTxs) ? savedExtras.bankTxs : [],
+      bankOpening: Number(savedExtras.bankOpening) || 0,
+      emergencyFunds: Array.isArray(savedExtras.emergencyFunds) ? savedExtras.emergencyFunds : [],
+      expenseDues: Array.isArray(savedExtras.expenseDues) ? savedExtras.expenseDues : []
+    },
     deferredPrompt: null
   };
 
@@ -378,12 +522,23 @@
       if (e.type === 'income') inc += Number(e.amount) || 0;
       else exp += Number(e.amount) || 0;
     });
-    const bal = inc - exp;
+    let bankDep = 0;
+    (state.extras.bankTxs || []).forEach((b) => {
+      if (b.type === 'deposit') {
+        if (state.homeDateMode === 'today' && b.date !== getTodayISO()) return;
+        if (state.homeDateMode === 'custom' && b.date !== state.homeCustomDate) return;
+        bankDep += Math.max(0, Number(b.amount) || 0);
+      }
+    });
+    const bal = inc - exp - bankDep;
 
     document.getElementById('homeIncomeVal').textContent = formatMoney(inc);
     document.getElementById('homeExpenseVal').textContent = formatMoney(exp);
     document.getElementById('homeBalanceVal').textContent = formatMoney(bal);
-    document.getElementById('homeBalanceSub').textContent = bal >= 0 ? t.surplusText : t.deficitText;
+    const baseSub = bal >= 0 ? t.surplusText : t.deficitText;
+    document.getElementById('homeBalanceSub').textContent = bankDep > 0
+      ? `${baseSub} (${state.lang === 'en' ? 'Bank Deposit' : 'ব্যাংকে জমা'}: ${formatMoney(bankDep)})`
+      : baseSub;
     document.getElementById('homeCountVal').textContent = toDigits(list.length);
 
     const totalVol = inc + exp;
@@ -557,6 +712,366 @@
     ].join('\n');
   }
 
+  function renderExtras(inc, exp) {
+    const t = I18N[state.lang];
+    const limit = Number(state.extras.budgetLimit) || 0;
+    const budgetInp = document.getElementById('budgetLimitInput');
+    if (budgetInp && document.activeElement !== budgetInp) budgetInp.value = limit > 0 ? limit : '';
+
+    const barEl = document.getElementById('budgetBarFill');
+    const alertEl = document.getElementById('budgetAlertBox');
+    if (limit > 0) {
+      const pct = Math.round((exp / limit) * 100);
+      barEl.style.width = `${Math.min(100, pct)}%`;
+      if (pct >= 100) {
+        barEl.style.background = '#e11d48';
+        alertEl.className = 'budget-alert-box over';
+        alertEl.textContent = state.lang === 'en'
+          ? `Alert: Expense (${formatMoney(exp)}) exceeded budget (${toDigits(pct)}%)!`
+          : `সতর্কবার্তা: প্রকৃত ব্যয় (${formatMoney(exp)}) বাজেটের ${toDigits(pct)}% অতিক্রম করেছে!`;
+      } else if (pct >= 80) {
+        barEl.style.background = '#f59e0b';
+        alertEl.className = 'budget-alert-box warn';
+        alertEl.textContent = state.lang === 'en'
+          ? `Caution: ${toDigits(pct)}% of budget used.`
+          : `সতর্কতা: বাজেটের ${toDigits(pct)}% ব্যয় হয়েছে।`;
+      } else {
+        barEl.style.background = '#059669';
+        alertEl.className = 'budget-alert-box ok';
+        alertEl.textContent = state.lang === 'en'
+          ? `Within budget: ${toDigits(pct)}% used.`
+          : `বাজেটের ভেতরে আছে: ${toDigits(pct)}% ব্যয় হয়েছে।`;
+      }
+    } else {
+      barEl.style.width = '0%';
+      alertEl.className = 'budget-alert-box ok';
+      alertEl.textContent = state.lang === 'en' ? 'Set a budget above to track spending.' : 'ব্যয় নিয়ন্ত্রণে রাখতে ওপরে বাজেট লিখুন।';
+    }
+
+    const prevIncInp = document.getElementById('prevYearIncomeInput');
+    const prevExpInp = document.getElementById('prevYearExpenseInput');
+    if (prevIncInp && document.activeElement !== prevIncInp) prevIncInp.value = state.extras.prevIncome > 0 ? state.extras.prevIncome : '';
+    if (prevExpInp && document.activeElement !== prevExpInp) prevExpInp.value = state.extras.prevExpense > 0 ? state.extras.prevExpense : '';
+
+    const calcPct = (cur, prev, elId) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!prev || prev <= 0) {
+        el.textContent = '—';
+        el.className = 'compare-pct';
+        return;
+      }
+      const diff = Math.round(((cur - prev) / prev) * 100);
+      const sign = diff >= 0 ? '+' : '−';
+      el.textContent = `${sign}${toDigits(Math.abs(diff))}% (${formatMoney(cur - prev)})`;
+      el.className = `compare-pct ${diff >= 0 ? 'up' : 'down'}`;
+    };
+    calcPct(inc, state.extras.prevIncome, 'compareIncomePct');
+    calcPct(exp, state.extras.prevExpense, 'compareExpensePct');
+
+    const efBox = document.getElementById('emergencyFundBox');
+    if (efBox) efBox.classList.toggle('alert-active', limit > 0 && exp >= limit);
+    renderEmergencyFunds();
+  }
+
+  function updateMemberDueTotals() {
+    let totalFixed = 0;
+    let totalPaid = 0;
+    let totalDue = 0;
+    state.extras.memberDues.forEach((m) => {
+      const fx = Math.max(0, Number(m.fixed) || 0);
+      const pd = Math.max(0, Number(m.paid) || 0);
+      totalFixed += fx;
+      totalPaid += pd;
+      totalDue += Math.max(0, fx - pd);
+    });
+    const fxEl = document.getElementById('memberTotalFixed');
+    const pdEl = document.getElementById('memberTotalPaid');
+    const duEl = document.getElementById('memberTotalDue');
+    if (fxEl) fxEl.textContent = formatMoney(totalFixed);
+    if (pdEl) pdEl.textContent = formatMoney(totalPaid);
+    if (duEl) duEl.textContent = formatMoney(totalDue);
+  }
+
+  function renderMemberDues() {
+    updateMemberDueTotals();
+    const allBtn = document.getElementById('memberFilterAll');
+    const dueBtn = document.getElementById('memberFilterDue');
+    if (allBtn) allBtn.classList.toggle('active', state.memberDueFilter === 'all');
+    if (dueBtn) dueBtn.classList.toggle('active', state.memberDueFilter === 'due');
+
+    const listEl = document.getElementById('memberDuesList');
+    if (!listEl) return;
+    const t = I18N[state.lang];
+    const items = state.extras.memberDues.filter((m) => {
+      if (state.memberDueFilter === 'due') {
+        return Math.max(0, (Number(m.fixed) || 0) - (Number(m.paid) || 0)) > 0;
+      }
+      return true;
+    });
+
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(t.noEntries)}</div>`;
+      return;
+    }
+
+    const lblFixed = state.lang === 'en' ? 'Fixed (৳)' : 'নির্ধারিত (৳)';
+    const lblPaid = state.lang === 'en' ? 'Paid (৳)' : 'প্রদেয় (৳)';
+
+    listEl.innerHTML = items.map((m, idx) => {
+      const fx = Math.max(0, Number(m.fixed) || 0);
+      const pd = Math.max(0, Number(m.paid) || 0);
+      const due = Math.max(0, fx - pd);
+      let badgeClass = 'unset';
+      let badgeText = state.lang === 'en' ? 'Set Fixed' : 'নির্ধারিত দিন';
+      if (fx > 0) {
+        if (due > 0) {
+          badgeClass = 'due';
+          badgeText = (state.lang === 'en' ? 'Due: ' : 'বকেয়া: ') + formatMoney(due);
+        } else {
+          badgeClass = 'paid';
+          badgeText = state.lang === 'en' ? 'Paid ✓' : 'পরিশোধিত ✓';
+        }
+      }
+      return `
+        <div class="member-due-item" data-member-id="${escapeHtml(m.id)}">
+          <div class="member-due-head">
+            <span class="member-due-name">${toDigits(idx + 1)}. ${escapeHtml(m.name)}</span>
+            <button type="button" class="mini-btn danger" data-del-member="${escapeHtml(m.id)}">${escapeHtml(t.deleteBtn)}</button>
+          </div>
+          <div class="member-inputs-grid">
+            <div>
+              <label class="member-mini-label">${escapeHtml(lblFixed)}</label>
+              <input type="number" min="0" class="member-mini-input" data-member-field="fixed" data-member-id="${escapeHtml(m.id)}" value="${fx || ''}" placeholder="0">
+            </div>
+            <div>
+              <label class="member-mini-label">${escapeHtml(lblPaid)}</label>
+              <input type="number" min="0" class="member-mini-input" data-member-field="paid" data-member-id="${escapeHtml(m.id)}" value="${pd || ''}" placeholder="0">
+            </div>
+            <div class="due-badge ${badgeClass}" data-member-badge="${escapeHtml(m.id)}">${escapeHtml(badgeText)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function syncPurchaseIncomeEntry(p) {
+    const paid = Math.max(0, Number(p.paid) || 0);
+    const idx = state.entries.findIndex((e) => e.linkedPurchaseId === p.id);
+    if (paid > 0) {
+      const personName = `মালামাল বিক্রয়: ${p.name}`;
+      if (idx >= 0) {
+        state.entries[idx].amount = paid;
+        state.entries[idx].personName = personName;
+      } else {
+        state.entries.unshift({
+          id: 'tx_' + Date.now() + '_pr',
+          type: 'income',
+          date: getTodayISO(),
+          category: 'inc_prasad',
+          personName,
+          expenseType: '',
+          amount: paid,
+          linkedPurchaseId: p.id
+        });
+      }
+    } else if (idx >= 0) {
+      state.entries.splice(idx, 1);
+    }
+    writeStorage(STORAGE_KEY, state.entries);
+  }
+
+  function updatePurchaseTotals() {
+    let totalFixed = 0;
+    let totalPaid = 0;
+    let totalDue = 0;
+    (state.extras.purchases || []).forEach((p) => {
+      const fx = Math.max(0, Number(p.fixed) || 0);
+      const pd = Math.max(0, Number(p.paid) || 0);
+      totalFixed += fx;
+      totalPaid += pd;
+      totalDue += Math.max(0, fx - pd);
+    });
+    const fxEl = document.getElementById('purchaseTotalFixed');
+    const pdEl = document.getElementById('purchaseTotalPaid');
+    const duEl = document.getElementById('purchaseTotalDue');
+    if (fxEl) fxEl.textContent = formatMoney(totalFixed);
+    if (pdEl) pdEl.textContent = formatMoney(totalPaid);
+    if (duEl) duEl.textContent = formatMoney(totalDue);
+  }
+
+  function renderPurchases() {
+    updatePurchaseTotals();
+    const listEl = document.getElementById('purchasesList');
+    if (!listEl) return;
+    const t = I18N[state.lang];
+    const items = state.extras.purchases || [];
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(t.noEntries)}</div>`;
+      return;
+    }
+    const lblFixed = state.lang === 'en' ? 'Fixed (৳)' : 'নির্ধারিত (৳)';
+    const lblPaid = state.lang === 'en' ? 'Received (৳)' : 'প্রাপ্তি (৳)';
+    listEl.innerHTML = items.map((p, idx) => {
+      const fx = Math.max(0, Number(p.fixed) || 0);
+      const pd = Math.max(0, Number(p.paid) || 0);
+      const due = Math.max(0, fx - pd);
+      let badgeClass = 'unset';
+      let badgeText = state.lang === 'en' ? 'Set Fixed' : 'নির্ধারিত দিন';
+      if (fx > 0) {
+        if (due > 0) {
+          badgeClass = 'due';
+          badgeText = (state.lang === 'en' ? 'Due: ' : 'বকেয়া: ') + formatMoney(due);
+        } else {
+          badgeClass = 'paid';
+          badgeText = state.lang === 'en' ? 'Paid ✓' : 'পরিশোধিত ✓';
+        }
+      }
+      return `
+        <div class="member-due-item" data-purchase-id="${escapeHtml(p.id)}">
+          <div class="member-due-head">
+            <span class="member-due-name">${toDigits(idx + 1)}. ${escapeHtml(p.name)}</span>
+            <button type="button" class="mini-btn danger" data-del-purchase="${escapeHtml(p.id)}">${escapeHtml(t.deleteBtn)}</button>
+          </div>
+          <div class="member-inputs-grid">
+            <div>
+              <label class="member-mini-label">${escapeHtml(lblFixed)}</label>
+              <input type="number" min="0" class="member-mini-input" data-purchase-field="fixed" data-purchase-id="${escapeHtml(p.id)}" value="${fx || ''}" placeholder="0">
+            </div>
+            <div>
+              <label class="member-mini-label">${escapeHtml(lblPaid)}</label>
+              <input type="number" min="0" class="member-mini-input" data-purchase-field="paid" data-purchase-id="${escapeHtml(p.id)}" value="${pd || ''}" placeholder="0">
+            </div>
+            <div class="due-badge ${badgeClass}" data-purchase-badge="${escapeHtml(p.id)}">${escapeHtml(badgeText)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderBankTxs() {
+    const txs = state.extras.bankTxs || [];
+    let totalDep = 0;
+    let totalWdr = 0;
+    txs.forEach((b) => {
+      const amt = Math.max(0, Number(b.amount) || 0);
+      if (b.type === 'deposit') totalDep += amt;
+      else totalWdr += amt;
+    });
+    const opening = Math.max(0, Number(state.extras.bankOpening) || 0);
+    const openInp = document.getElementById('bankOpeningInput');
+    if (openInp && document.activeElement !== openInp) openInp.value = opening > 0 ? opening : '';
+
+    const depEl = document.getElementById('bankTotalDeposit');
+    const wdrEl = document.getElementById('bankTotalWithdraw');
+    const balEl = document.getElementById('bankNetBalance');
+    if (depEl) depEl.textContent = formatMoney(totalDep);
+    if (wdrEl) wdrEl.textContent = formatMoney(totalWdr);
+    if (balEl) balEl.textContent = formatMoney(opening + totalDep - totalWdr);
+
+    const dateInp = document.getElementById('bankTxDate');
+    if (dateInp && !dateInp.value) dateInp.value = getTodayISO();
+
+    const listEl = document.getElementById('bankTxList');
+    if (!listEl) return;
+    const t = I18N[state.lang];
+    if (!txs.length) {
+      listEl.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(t.noEntries)}</div>`;
+      return;
+    }
+    listEl.innerHTML = txs.map((b) => {
+      const isDep = b.type === 'deposit';
+      const badgeLbl = isDep ? (state.lang === 'en' ? 'Deposit' : 'ব্যাংকে জমা') : (state.lang === 'en' ? 'Withdraw' : 'ব্যাংক উত্তোলন');
+      const sign = isDep ? '+' : '−';
+      return `
+        <div class="tx-item ${isDep ? 'income' : 'expense'}" style="margin-top:8px;">
+          <div class="tx-left">
+            <div class="tx-top-meta">
+              <span class="tx-badge ${isDep ? 'income' : 'expense'}">${escapeHtml(badgeLbl)}</span>
+              <span class="tx-date">${escapeHtml(formatDateDisplay(b.date || getTodayISO()))}</span>
+            </div>
+            <div class="tx-party">${escapeHtml(b.note || badgeLbl)}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount ${isDep ? 'income' : 'expense'}">${sign}${escapeHtml(formatMoney(b.amount))}</div>
+            <div class="tx-actions">
+              <button type="button" class="mini-btn danger" data-del-bank="${escapeHtml(b.id)}">${escapeHtml(t.deleteBtn)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderEmergencyFunds() {
+    const list = state.extras.emergencyFunds || [];
+    let total = 0;
+    list.forEach((f) => { total += Math.max(0, Number(f.amount) || 0); });
+    const totEl = document.getElementById('emergencyTotalVal');
+    if (totEl) totEl.textContent = formatMoney(total);
+    const wrap = document.getElementById('emergencyList');
+    if (!wrap) return;
+    const t = I18N[state.lang];
+    if (!list.length) {
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.innerHTML = list.map((f) => `
+      <div class="contract-item">
+        <div class="contract-top">
+          <span>🆘 ${escapeHtml(f.name)}</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#059669;font-weight:800;">${escapeHtml(formatMoney(f.amount))}</span>
+            <button type="button" class="mini-btn danger" data-del-emergency="${escapeHtml(f.id)}">${escapeHtml(t.deleteBtn)}</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderExpenseDues() {
+    const sel = document.getElementById('expDueCatSelect');
+    if (sel) {
+      const prev = sel.value;
+      sel.innerHTML = CATEGORIES.expense.map((c) =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(state.lang === 'en' ? c.en : c.bn)}</option>`
+      ).join('');
+      if (prev) sel.value = prev;
+    }
+    const list = state.extras.expenseDues || [];
+    let total = 0;
+    list.forEach((d) => { total += Math.max(0, Number(d.amount) || 0); });
+    const totEl = document.getElementById('expenseDueTotalVal');
+    if (totEl) totEl.textContent = (state.lang === 'en' ? 'Total: ' : 'মোট: ') + formatMoney(total);
+
+    const wrap = document.getElementById('expenseDuesList');
+    if (!wrap) return;
+    const t = I18N[state.lang];
+    if (!list.length) {
+      wrap.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(t.noEntries)}</div>`;
+      return;
+    }
+    wrap.innerHTML = list.map((d) => {
+      const catLabel = getCategoryLabel('expense', d.category);
+      return `
+        <div class="tx-item expense" style="margin-top:8px;">
+          <div class="tx-left">
+            <div class="tx-top-meta">
+              <span class="tx-badge expense">${escapeHtml(catLabel)}</span>
+            </div>
+            <div class="tx-party">${escapeHtml(d.desc)}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount expense">${escapeHtml(formatMoney(d.amount))}</div>
+            <div class="tx-actions">
+              <button type="button" class="mini-btn danger" data-del-expdue="${escapeHtml(d.id)}">${escapeHtml(t.deleteBtn)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderReports() {
     let inc = 0;
     let exp = 0;
@@ -564,12 +1079,44 @@
       if (e.type === 'income') inc += Number(e.amount) || 0;
       else exp += Number(e.amount) || 0;
     });
+    let bankDepAll = 0;
+    (state.extras.bankTxs || []).forEach((b) => {
+      if (b.type === 'deposit') bankDepAll += Math.max(0, Number(b.amount) || 0);
+    });
     document.getElementById('repIncome').textContent = formatMoney(inc);
     document.getElementById('repExpense').textContent = formatMoney(exp);
-    document.getElementById('repBalance').textContent = formatMoney(inc - exp);
+    document.getElementById('repBalance').textContent = formatMoney(inc - exp - bankDepAll);
+
+    let memberDue = 0;
+    (state.extras.memberDues || []).forEach((m) => {
+      memberDue += Math.max(0, (Number(m.fixed) || 0) - (Number(m.paid) || 0));
+    });
+    let saleDue = 0;
+    (state.extras.purchases || []).forEach((p) => {
+      saleDue += Math.max(0, (Number(p.fixed) || 0) - (Number(p.paid) || 0));
+    });
+    let expDue = 0;
+    (state.extras.expenseDues || []).forEach((d) => {
+      expDue += Math.max(0, Number(d.amount) || 0);
+    });
+    const receivableDue = memberDue + saleDue;
+    const netDue = receivableDue - expDue;
+    const repDueEl = document.getElementById('repDueBalance');
+    const repDueSubEl = document.getElementById('repDueSub');
+    if (repDueEl) repDueEl.textContent = formatMoney(netDue);
+    if (repDueSubEl) {
+      repDueSubEl.textContent = state.lang === 'en'
+        ? `Receivable: ${formatMoney(receivableDue)} | Payable: ${formatMoney(expDue)}`
+        : `পাওনা: ${formatMoney(receivableDue)} | দেনা: ${formatMoney(expDue)}`;
+    }
 
     renderCategoryBreakdown('income', 'reportIncomeCats', '#059669');
     renderCategoryBreakdown('expense', 'reportExpenseCats', '#e11d48');
+    renderExtras(inc, exp);
+    renderMemberDues();
+    renderPurchases();
+    renderExpenseDues();
+    renderBankTxs();
 
     const waAllBtn = document.getElementById('waFilterAll');
     const waTodayBtn = document.getElementById('waFilterToday');
@@ -607,11 +1154,63 @@
     document.body.removeChild(ta);
   }
 
+  function renderCounter() {
+    const t = I18N[state.lang];
+    let grandTotal = 0;
+    let totalNotes = 0;
+    let totalAdded = 0;
+    let totalRemoved = 0;
+
+    const rowsHtml = DENOMS.map((d) => {
+      const count = Math.max(0, parseInt(state.counter[d], 10) || 0);
+      const sub = d * count;
+      grandTotal += sub;
+      totalNotes += count;
+      const addC = state.counterAdded[d] || 0;
+      const remC = state.counterRemoved[d] || 0;
+      totalAdded += addC;
+      totalRemoved += remC;
+
+      const deltaText = (addC > 0 || remC > 0)
+        ? `+${toDigits(addC)} / −${toDigits(remC)}`
+        : `${toDigits(d)} × ${toDigits(count)}`;
+      const deltaCls = addC > remC ? 'pos' : remC > addC ? 'neg' : '';
+
+      return `
+        <div class="denom-row">
+          <div class="denom-note-badge">৳${escapeHtml(toDigits(d))}</div>
+          <div class="denom-controls">
+            <button type="button" class="denom-step-btn minus" data-denom-step="-1" data-denom="${d}">−</button>
+            <input type="number" min="0" step="1" class="denom-count-input" data-denom-input="${d}" value="${count}" aria-label="${d} Taka count">
+            <button type="button" class="denom-step-btn plus" data-denom-step="1" data-denom="${d}">+</button>
+          </div>
+          <div class="denom-result">
+            <div class="denom-subtotal">${escapeHtml(formatMoney(sub))}</div>
+            <div class="denom-delta ${deltaCls}">${escapeHtml(deltaText)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const listEl = document.getElementById('denomList');
+    if (listEl) listEl.innerHTML = rowsHtml;
+
+    const totalEl = document.getElementById('counterGrandTotal');
+    if (totalEl) totalEl.textContent = formatMoney(grandTotal);
+
+    const notesEl = document.getElementById('counterTotalNotes');
+    if (notesEl) notesEl.textContent = `${toDigits(totalNotes)} ${t.counterNotesUnit}`;
+
+    const chgEl = document.getElementById('counterChangeSummary');
+    if (chgEl) chgEl.textContent = `${t.counterAddedLbl} +${toDigits(totalAdded)} | ${t.counterSubLbl} −${toDigits(totalRemoved)}`;
+  }
+
   function renderAll() {
     populateFilterCategories();
     renderHome();
     renderLedger();
     renderReports();
+    renderCounter();
   }
 
   function switchTab(tab) {
@@ -733,7 +1332,26 @@
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       writeStorage(PREFS_KEY, { lang: state.lang, theme: state.theme });
-      applyTheme();
+      function initCollapsibleCards() {
+    document.querySelectorAll('.panel-card > .panel-header').forEach((header) => {
+      if (header.querySelector('.collapse-chevron')) return;
+      header.classList.add('collapsible');
+      const chev = document.createElement('button');
+      chev.type = 'button';
+      chev.className = 'collapse-chevron';
+      chev.setAttribute('aria-label', 'Toggle section');
+      chev.textContent = '▾';
+      header.appendChild(chev);
+      header.addEventListener('click', (e) => {
+        if (e.target.closest('a, input, select') || (e.target.closest('button') && !e.target.closest('.collapse-chevron'))) return;
+        const card = header.closest('.panel-card');
+        if (card) card.classList.toggle('collapsed');
+      });
+    });
+  }
+
+  initCollapsibleCards();
+  applyTheme();
     });
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -868,6 +1486,451 @@
       renderReports();
     });
     document.getElementById('copyWhatsappBtn').addEventListener('click', copyWhatsappReport);
+
+    // Cash Counter Events
+    document.getElementById('denomList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-denom-step]');
+      if (!btn) return;
+      const d = Number(btn.getAttribute('data-denom'));
+      const step = Number(btn.getAttribute('data-denom-step'));
+      const prev = Math.max(0, parseInt(state.counter[d], 10) || 0);
+      const next = Math.max(0, prev + step);
+      if (next > prev) state.counterAdded[d] = (state.counterAdded[d] || 0) + (next - prev);
+      if (next < prev) state.counterRemoved[d] = (state.counterRemoved[d] || 0) + (prev - next);
+      state.counter[d] = next;
+      writeStorage(COUNTER_KEY, state.counter);
+      renderCounter();
+    });
+
+    document.getElementById('denomList').addEventListener('change', (e) => {
+      const inp = e.target.closest('[data-denom-input]');
+      if (!inp) return;
+      const d = Number(inp.getAttribute('data-denom-input'));
+      const prev = Math.max(0, parseInt(state.counter[d], 10) || 0);
+      const next = Math.max(0, parseInt(inp.value, 10) || 0);
+      if (next > prev) state.counterAdded[d] = (state.counterAdded[d] || 0) + (next - prev);
+      if (next < prev) state.counterRemoved[d] = (state.counterRemoved[d] || 0) + (prev - next);
+      state.counter[d] = next;
+      writeStorage(COUNTER_KEY, state.counter);
+      renderCounter();
+    });
+
+    document.getElementById('counterResetBtn').addEventListener('click', () => {
+      DENOMS.forEach((d) => {
+        state.counter[d] = 0;
+        state.counterAdded[d] = 0;
+        state.counterRemoved[d] = 0;
+      });
+      writeStorage(COUNTER_KEY, state.counter);
+      renderCounter();
+      showToast(I18N[state.lang].counterResetDone);
+    });
+
+    document.getElementById('counterToIncomeBtn').addEventListener('click', () => {
+      const total = DENOMS.reduce((sum, d) => sum + d * (Math.max(0, parseInt(state.counter[d], 10) || 0)), 0);
+      openEntryModal('income');
+      if (total > 0) document.getElementById('entryAmount').value = total;
+    });
+    document.getElementById('budgetLimitInput').addEventListener('input', (e) => {
+      state.extras.budgetLimit = Math.max(0, Number(e.target.value) || 0);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderReports();
+    });
+    document.getElementById('prevYearIncomeInput').addEventListener('input', (e) => {
+      state.extras.prevIncome = Math.max(0, Number(e.target.value) || 0);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderReports();
+    });
+    document.getElementById('prevYearExpenseInput').addEventListener('input', (e) => {
+      state.extras.prevExpense = Math.max(0, Number(e.target.value) || 0);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderReports();
+    });
+
+    document.getElementById('addMemberDueBtn').addEventListener('click', () => {
+      const name = document.getElementById('newMemberNameInput').value.trim();
+      const fixed = Math.max(0, Number(document.getElementById('newMemberFixedInput').value) || 0);
+      const paid = Math.max(0, Number(document.getElementById('newMemberPaidInput').value) || 0);
+      if (!name) {
+        showToast(I18N[state.lang].toastInvalidIncome);
+        return;
+      }
+      state.extras.memberDues.push({ id: 'mb_' + Date.now(), name, fixed, paid });
+      writeStorage(EXTRAS_KEY, state.extras);
+      document.getElementById('newMemberNameInput').value = '';
+      document.getElementById('newMemberFixedInput').value = '';
+      document.getElementById('newMemberPaidInput').value = '';
+      renderMemberDues();
+      showToast(I18N[state.lang].toastSaved);
+    });
+
+    document.getElementById('memberFilterAll').addEventListener('click', () => {
+      state.memberDueFilter = 'all';
+      renderMemberDues();
+    });
+
+    document.getElementById('memberFilterDue').addEventListener('click', () => {
+      state.memberDueFilter = 'due';
+      renderMemberDues();
+    });
+
+    document.getElementById('memberDuesList').addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-member-field]');
+      if (!inp) return;
+      const mid = inp.getAttribute('data-member-id');
+      const field = inp.getAttribute('data-member-field');
+      const val = Math.max(0, Number(inp.value) || 0);
+      const member = state.extras.memberDues.find((m) => m.id === mid);
+      if (!member) return;
+      member[field] = val;
+      writeStorage(EXTRAS_KEY, state.extras);
+      updateMemberDueTotals();
+      const badge = document.querySelector(`[data-member-badge="${mid}"]`);
+      if (badge) {
+        const fx = Math.max(0, Number(member.fixed) || 0);
+        const pd = Math.max(0, Number(member.paid) || 0);
+        const due = Math.max(0, fx - pd);
+        if (fx <= 0) {
+          badge.className = 'due-badge unset';
+          badge.textContent = state.lang === 'en' ? 'Set Fixed' : 'নির্ধারিত দিন';
+        } else if (due > 0) {
+          badge.className = 'due-badge due';
+          badge.textContent = (state.lang === 'en' ? 'Due: ' : 'বকেয়া: ') + formatMoney(due);
+        } else {
+          badge.className = 'due-badge paid';
+          badge.textContent = state.lang === 'en' ? 'Paid ✓' : 'পরিশোধিত ✓';
+        }
+      }
+    });
+
+    document.getElementById('memberDuesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-member]');
+      if (!btn) return;
+      const mid = btn.getAttribute('data-del-member');
+      state.extras.memberDues = state.extras.memberDues.filter((m) => m.id !== mid);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderMemberDues();
+    });
+
+    document.getElementById('copyMemberDueWaBtn').addEventListener('click', async () => {
+      let totalFixed = 0, totalPaid = 0, totalDue = 0;
+      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*সদস্যদের নির্ধারিত প্রণামী ও বকেয়া তালিকা*', '──────────────────'];
+      state.extras.memberDues.forEach((m, i) => {
+        const fx = Math.max(0, Number(m.fixed) || 0);
+        const pd = Math.max(0, Number(m.paid) || 0);
+        const due = Math.max(0, fx - pd);
+        totalFixed += fx; totalPaid += pd; totalDue += due;
+        if (state.memberDueFilter === 'due' && due <= 0) return;
+        lines.push(`${toDigits(i + 1)}. ${m.name} — নির্ধারিত: ${formatMoney(fx)} | জমা: ${formatMoney(pd)} | বকেয়া: ${formatMoney(due)}`);
+      });
+      lines.push('──────────────────');
+      lines.push(`মোট নির্ধারিত: ${formatMoney(totalFixed)}`);
+      lines.push(`মোট প্রদেয়: ${formatMoney(totalPaid)}`);
+      lines.push(`*মোট বকেয়া: ${formatMoney(totalDue)}*`);
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(I18N[state.lang].toastMemberDueCopied);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(I18N[state.lang].toastMemberDueCopied);
+      }
+    });
+
+    document.getElementById('addPurchaseBtn').addEventListener('click', () => {
+      const name = document.getElementById('newPurchaseNameInput').value.trim();
+      const fixed = Math.max(0, Number(document.getElementById('newPurchaseFixedInput').value) || 0);
+      const paid = Math.max(0, Number(document.getElementById('newPurchasePaidInput').value) || 0);
+      if (!name) {
+        showToast(I18N[state.lang].toastInvalidIncome);
+        return;
+      }
+      if (!Array.isArray(state.extras.purchases)) state.extras.purchases = [];
+      const newItem = { id: 'pr_' + Date.now(), name, fixed, paid };
+      state.extras.purchases.unshift(newItem);
+      syncPurchaseIncomeEntry(newItem);
+      writeStorage(EXTRAS_KEY, state.extras);
+      document.getElementById('newPurchaseNameInput').value = '';
+      document.getElementById('newPurchaseFixedInput').value = '';
+      document.getElementById('newPurchasePaidInput').value = '';
+      renderAll();
+      showToast(I18N[state.lang].toastSaved);
+    });
+
+    document.getElementById('purchasesList').addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-purchase-field]');
+      if (!inp) return;
+      const pid = inp.getAttribute('data-purchase-id');
+      const field = inp.getAttribute('data-purchase-field');
+      const val = Math.max(0, Number(inp.value) || 0);
+      const item = (state.extras.purchases || []).find((p) => p.id === pid);
+      if (!item) return;
+      item[field] = val;
+      if (field === 'paid') syncPurchaseIncomeEntry(item);
+      writeStorage(EXTRAS_KEY, state.extras);
+      updatePurchaseTotals();
+      renderHome();
+      let incAll = 0, expAll = 0, bkDep = 0;
+      state.entries.forEach((en) => { if (en.type === 'income') incAll += Number(en.amount) || 0; else expAll += Number(en.amount) || 0; });
+      (state.extras.bankTxs || []).forEach((b) => { if (b.type === 'deposit') bkDep += Math.max(0, Number(b.amount) || 0); });
+      document.getElementById('repIncome').textContent = formatMoney(incAll);
+      document.getElementById('repBalance').textContent = formatMoney(incAll - expAll - bkDep);
+      const badge = document.querySelector(`[data-purchase-badge="${pid}"]`);
+      if (badge) {
+        const fx = Math.max(0, Number(item.fixed) || 0);
+        const pd = Math.max(0, Number(item.paid) || 0);
+        const due = Math.max(0, fx - pd);
+        if (fx <= 0) {
+          badge.className = 'due-badge unset';
+          badge.textContent = state.lang === 'en' ? 'Set Fixed' : 'নির্ধারিত দিন';
+        } else if (due > 0) {
+          badge.className = 'due-badge due';
+          badge.textContent = (state.lang === 'en' ? 'Due: ' : 'বকেয়া: ') + formatMoney(due);
+        } else {
+          badge.className = 'due-badge paid';
+          badge.textContent = state.lang === 'en' ? 'Paid ✓' : 'পরিশোধিত ✓';
+        }
+      }
+    });
+
+    document.getElementById('purchasesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-purchase]');
+      if (!btn) return;
+      const pid = btn.getAttribute('data-del-purchase');
+      state.extras.purchases = (state.extras.purchases || []).filter((p) => p.id !== pid);
+      state.entries = state.entries.filter((item) => item.linkedPurchaseId !== pid);
+      writeStorage(STORAGE_KEY, state.entries);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderAll();
+    });
+
+    document.getElementById('copyPurchaseWaBtn').addEventListener('click', async () => {
+      let totalFixed = 0, totalPaid = 0, totalDue = 0;
+      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*পূজা ও ভোগের মালামাল ক্রয় (নির্ধারিত ও বকেয়া)*', '──────────────────'];
+      (state.extras.purchases || []).forEach((p, i) => {
+        const fx = Math.max(0, Number(p.fixed) || 0);
+        const pd = Math.max(0, Number(p.paid) || 0);
+        const due = Math.max(0, fx - pd);
+        totalFixed += fx; totalPaid += pd; totalDue += due;
+        lines.push(`${toDigits(i + 1)}. ${p.name} — নির্ধারিত: ${formatMoney(fx)} | পরিশোধ: ${formatMoney(pd)} | বকেয়া: ${formatMoney(due)}`);
+      });
+      lines.push('──────────────────');
+      lines.push(`মোট নির্ধারিত: ${formatMoney(totalFixed)}`);
+      lines.push(`মোট পরিশোধ: ${formatMoney(totalPaid)}`);
+      lines.push(`*মোট বকেয়া: ${formatMoney(totalDue)}*`);
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(I18N[state.lang].toastPurchaseCopied);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(I18N[state.lang].toastPurchaseCopied);
+      }
+    });
+
+    document.getElementById('bankOpeningInput').addEventListener('input', (e) => {
+      state.extras.bankOpening = Math.max(0, Number(e.target.value) || 0);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderBankTxs();
+    });
+
+    document.getElementById('addBankTxBtn').addEventListener('click', () => {
+      const type = document.getElementById('bankTxType').value === 'withdraw' ? 'withdraw' : 'deposit';
+      const date = document.getElementById('bankTxDate').value || getTodayISO();
+      const note = document.getElementById('bankTxNote').value.trim();
+      const amount = Number(document.getElementById('bankTxAmount').value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast(I18N[state.lang].toastInvalidExpense);
+        return;
+      }
+      if (!Array.isArray(state.extras.bankTxs)) state.extras.bankTxs = [];
+      const bkId = 'bk_' + Date.now();
+      state.extras.bankTxs.unshift({ id: bkId, type, date, note, amount });
+      if (type === 'withdraw') {
+        state.entries.unshift({
+          id: 'tx_' + Date.now() + '_bk',
+          type: 'income',
+          date,
+          category: 'inc_other',
+          personName: note ? `ব্যাংক উত্তোলন (${note})` : 'ব্যাংক উত্তোলন',
+          expenseType: '',
+          amount,
+          linkedBankId: bkId
+        });
+        writeStorage(STORAGE_KEY, state.entries);
+      }
+      writeStorage(EXTRAS_KEY, state.extras);
+      document.getElementById('bankTxNote').value = '';
+      document.getElementById('bankTxAmount').value = '';
+      renderAll();
+      showToast(I18N[state.lang].toastSaved);
+    });
+
+    document.getElementById('bankTxList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-bank]');
+      if (!btn) return;
+      const bid = btn.getAttribute('data-del-bank');
+      state.extras.bankTxs = (state.extras.bankTxs || []).filter((b) => b.id !== bid);
+      const beforeLen = state.entries.length;
+      state.entries = state.entries.filter((item) => item.linkedBankId !== bid);
+      if (state.entries.length !== beforeLen) writeStorage(STORAGE_KEY, state.entries);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderAll();
+    });
+
+    document.getElementById('addEmergencyBtn').addEventListener('click', () => {
+      const name = document.getElementById('emergencyNameInput').value.trim();
+      const amount = Number(document.getElementById('emergencyAmountInput').value);
+      if (!name || !Number.isFinite(amount) || amount <= 0) {
+        showToast(I18N[state.lang].toastInvalidIncome);
+        return;
+      }
+      if (!Array.isArray(state.extras.emergencyFunds)) state.extras.emergencyFunds = [];
+      state.extras.emergencyFunds.unshift({ id: 'ef_' + Date.now(), name, amount });
+      writeStorage(EXTRAS_KEY, state.extras);
+      document.getElementById('emergencyNameInput').value = '';
+      document.getElementById('emergencyAmountInput').value = '';
+      renderEmergencyFunds();
+      showToast(I18N[state.lang].toastSaved);
+    });
+
+    document.getElementById('emergencyList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-emergency]');
+      if (!btn) return;
+      const eid = btn.getAttribute('data-del-emergency');
+      state.extras.emergencyFunds = (state.extras.emergencyFunds || []).filter((f) => f.id !== eid);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderEmergencyFunds();
+    });
+
+    document.getElementById('addExpDueBtn').addEventListener('click', () => {
+      const category = document.getElementById('expDueCatSelect').value;
+      const desc = document.getElementById('expDueDescInput').value.trim();
+      const amount = Number(document.getElementById('expDueAmountInput').value);
+      if (!desc || !Number.isFinite(amount) || amount <= 0) {
+        showToast(I18N[state.lang].toastInvalidExpense);
+        return;
+      }
+      if (!Array.isArray(state.extras.expenseDues)) state.extras.expenseDues = [];
+      state.extras.expenseDues.unshift({ id: 'ed_' + Date.now(), category, desc, amount });
+      writeStorage(EXTRAS_KEY, state.extras);
+      document.getElementById('expDueDescInput').value = '';
+      document.getElementById('expDueAmountInput').value = '';
+      renderExpenseDues();
+      showToast(I18N[state.lang].toastSaved);
+    });
+
+    document.getElementById('expenseDuesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-expdue]');
+      if (!btn) return;
+      const edid = btn.getAttribute('data-del-expdue');
+      state.extras.expenseDues = (state.extras.expenseDues || []).filter((d) => d.id !== edid);
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderExpenseDues();
+    });
+
+    document.getElementById('copyExpDueWaBtn').addEventListener('click', async () => {
+      let total = 0;
+      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*ব্যয়ের খাতভিত্তিক বকেয়া তালিকা*', '──────────────────'];
+      (state.extras.expenseDues || []).forEach((d, i) => {
+        const amt = Math.max(0, Number(d.amount) || 0);
+        total += amt;
+        lines.push(`${toDigits(i + 1)}. [${getCategoryLabel('expense', d.category)}] ${d.desc} — ${formatMoney(amt)}`);
+      });
+      lines.push('──────────────────');
+      lines.push(`*মোট ব্যয় বকেয়া: ${formatMoney(total)}*`);
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(I18N[state.lang].toastExpDueCopied);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(I18N[state.lang].toastExpDueCopied);
+      }
+    });
+
+    document.getElementById('copyBankWaBtn').addEventListener('click', async () => {
+      let totalDep = 0, totalWdr = 0;
+      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*ব্যাংক হিসাবের বিবরণ (জমা ও উত্তোলন)*', '──────────────────'];
+      (state.extras.bankTxs || []).forEach((b, i) => {
+        const amt = Math.max(0, Number(b.amount) || 0);
+        if (b.type === 'deposit') totalDep += amt; else totalWdr += amt;
+        const lbl = b.type === 'deposit' ? 'জমা' : 'উত্তোলন';
+        lines.push(`${toDigits(i + 1)}. [${lbl}] ${b.note || lbl} (${formatDateDisplay(b.date || getTodayISO())}) — ${formatMoney(amt)}`);
+      });
+      lines.push('──────────────────');
+      lines.push(`মোট ব্যাংকে জমা: ${formatMoney(totalDep)}`);
+      lines.push(`মোট ব্যাংক উত্তোলন: ${formatMoney(totalWdr)}`);
+      lines.push(`*ব্যাংক ব্যালেন্স: ${formatMoney(totalDep - totalWdr)}*`);
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(I18N[state.lang].toastBankCopied);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(I18N[state.lang].toastBankCopied);
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ entries: state.entries, extras: state.extras }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `raygarh-kirtan-2026-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('importJsonInput').click();
+    });
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed)) {
+            state.entries = parsed;
+          } else if (parsed && Array.isArray(parsed.entries)) {
+            state.entries = parsed.entries;
+            if (parsed.extras) state.extras = { ...state.extras, ...parsed.extras };
+            writeStorage(EXTRAS_KEY, state.extras);
+          } else {
+            throw new Error('Invalid');
+          }
+          writeStorage(STORAGE_KEY, state.entries);
+          renderAll();
+          showToast(I18N[state.lang].toastRestored);
+        } catch (err) {
+          showToast(I18N[state.lang].toastBadFile);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     document.getElementById('pdfReportBtn').addEventListener('click', () => window.print());
 
     document.getElementById('categoryChipsWrap').addEventListener('click', (e) => {
