@@ -842,22 +842,28 @@ html, body {
 }
 
 /* Print Styles */
+#printReportContainer {
+  display: none;
+}
+
 @media print {
-  .app-header .header-controls,
-  .quick-actions,
+  .app-header,
+  .app-main,
   .bottom-nav,
-  .filter-bar,
-  .tx-actions,
-  .report-actions,
-  .date-filter-pills {
+  .modal-backdrop,
+  .toast {
     display: none !important;
   }
-  body {
+  #printReportContainer {
+    display: block !important;
+    padding: 16px;
+    color: #111827;
     background: #ffffff;
-    color: #000000;
+    font-family: inherit;
   }
-  .app-main {
-    padding-bottom: 10px;
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
   }
 }
 
@@ -1408,45 +1414,258 @@ html, body {
   color: #fde68a;
 }
 
-/* Collapsible Panel Cards (ভাঁজ করা পেজ/কার্ড) */
-.panel-header.collapsible {
-  cursor: pointer;
-  user-select: none;
-}
-
-.collapse-chevron {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  color: var(--emerald-main);
-  font-size: 0.85rem;
-  font-weight: 800;
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.panel-card.collapsed {
-  padding-bottom: 14px;
-}
-
-.panel-card.collapsed .panel-header {
-  margin-bottom: 0;
-}
-
-.panel-card.collapsed > *:not(.panel-header) {
-  display: none !important;
-}
-
-.panel-card.collapsed .collapse-chevron {
-  transform: rotate(-90deg);
-}
-
 .card-due-summary {
   background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
   color: #ffffff;
+}
+
+/* Cash-in-Hand Difference & Coins */
+.counter-diff-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.counter-diff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.counter-diff-box {
+  background: var(--bg-subtle);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+
+.counter-diff-val {
+  font-size: 0.96rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.coin-section-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  margin: 14px 0 8px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.denom-note-badge.coin-badge {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+[data-theme="dark"] .denom-note-badge.coin-badge {
+  background: #451a03;
+  color: #fde68a;
+  border-color: #d97706;
+}
+
+/* Home Mini Status Strip & Shortcuts */
+.home-mini-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.home-mini-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.home-mini-card:active {
+  transform: scale(0.98);
+}
+
+.home-mini-card.due-mini { border-left: 4px solid #f59e0b; }
+.home-mini-card.bank-mini { border-left: 4px solid #0ea5e9; }
+
+.home-mini-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.home-mini-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 2px 0;
+}
+
+.home-mini-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-shortcuts-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.shortcut-pill {
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 9px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.shortcut-pill:active {
+  transform: scale(0.97);
+}
+
+/* Reports Sub-Tabs */
+.rep-subtabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  background: var(--bg-app);
+  padding: 4px 0 6px;
+}
+
+.rep-subtab-btn {
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 8px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.rep-subtab-btn.active {
+  background: var(--emerald-main);
+  color: #ffffff;
+  border-color: var(--emerald-main);
+}
+
+.rep-subpane {
+  display: none;
+}
+
+.rep-subpane.active {
+  display: block;
+}
+
+/* Vibrant Per-Page & Per-Card Color Theme */
+.home-mini-card.due-mini {
+  border-left: 4px solid #f59e0b;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+}
+.home-mini-card.due-mini .home-mini-val { color: #b45309; }
+
+.home-mini-card.bank-mini {
+  border-left: 4px solid #0284c7;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+}
+.home-mini-card.bank-mini .home-mini-val { color: #0369a1; }
+
+[data-theme="dark"] .home-mini-card.due-mini {
+  background: linear-gradient(135deg, #29200b 0%, #451a03 100%);
+}
+[data-theme="dark"] .home-mini-card.due-mini .home-mini-val { color: #fcd34d; }
+
+[data-theme="dark"] .home-mini-card.bank-mini {
+  background: linear-gradient(135deg, #0c1f2e 0%, #082f49 100%);
+}
+[data-theme="dark"] .home-mini-card.bank-mini .home-mini-val { color: #7dd3fc; }
+
+#shortcutCounterBtn {
+  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+#shortcutDuesBtn {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  color: #b45309;
+  border-color: #fde68a;
+}
+#shortcutWaBtn {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+[data-theme="dark"] #shortcutCounterBtn { background: #1e1b4b; color: #c7d2fe; border-color: #3730a3; }
+[data-theme="dark"] #shortcutDuesBtn { background: #451a03; color: #fde68a; border-color: #92400e; }
+[data-theme="dark"] #shortcutWaBtn { background: #064e3b; color: #a7f3d0; border-color: #047857; }
+
+#view-home .panel-card {
+  border-top: 3px solid #10b981;
+}
+
+#view-ledger .panel-card {
+  border-top: 4px solid #6366f1;
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.06) 0%, var(--bg-card) 60%);
+}
+
+/* Reports Sub-Tab Active Colors */
+.rep-subtab-btn[data-rep-sub="overview"].active { background: #059669; border-color: #059669; }
+.rep-subtab-btn[data-rep-sub="dues"].active { background: #d97706; border-color: #d97706; }
+.rep-subtab-btn[data-rep-sub="bank"].active { background: #0284c7; border-color: #0284c7; }
+.rep-subtab-btn[data-rep-sub="export"].active { background: #7c3aed; border-color: #7c3aed; }
+
+/* Colorful Report Cards */
+#view-reports [data-rep-pane="overview"] .panel-card:nth-child(1) { border-top: 4px solid #059669; }
+#view-reports [data-rep-pane="overview"] .panel-card:nth-child(2) { border-top: 4px solid #f59e0b; }
+#view-reports [data-rep-pane="overview"] .panel-card:nth-child(3) { border-top: 4px solid #6366f1; }
+
+#memberDuesCard { border-top: 4px solid #0d9488; }
+#pujaPurchaseCard { border-top: 4px solid #ea580c; }
+#expenseDuesCard { border-top: 4px solid #e11d48; }
+#bankTrackerCard { border-top: 4px solid #0284c7; }
+
+#view-reports [data-rep-pane="export"] .panel-card:nth-child(1) { border-top: 4px solid #059669; }
+#view-reports [data-rep-pane="export"] .panel-card:nth-child(2) { border-top: 4px solid #e11d48; }
+#view-reports [data-rep-pane="export"] .panel-card:nth-child(3) { border-top: 4px solid #7c3aed; }
+
+/* Cash Counter Colorful Accents */
+.counter-hero {
+  background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+}
+.counter-diff-card {
+  border-top: 4px solid #6366f1;
+}
+#denomList .denom-row {
+  border-left: 4px solid #10b981;
+}
+#coinDenomList .denom-row {
+  border-left: 4px solid #f59e0b;
 }

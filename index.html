@@ -62,6 +62,8 @@
         </div>
       </div>
 
+      <div id="homeBudgetAlertBanner" class="budget-alert-box over" style="display:none;margin-top:0;margin-bottom:10px;"></div>
+
       <!-- Colorful Summary Cards -->
       <div class="summary-grid">
         <div class="summary-card card-income">
@@ -99,14 +101,35 @@
         </div>
       </div>
 
+      <!-- Home Mini Due & Bank Status -->
+      <div class="home-mini-strip">
+        <button type="button" id="homeMiniDueBtn" class="home-mini-card due-mini">
+          <div class="home-mini-title" data-i18n="dueBalanceTitle">বকেয়া টাকার স্থিতি</div>
+          <div id="homeMiniDueVal" class="home-mini-val">৳০</div>
+          <div id="homeMiniDueSub" class="home-mini-sub">পাওনা: ৳০ | দেনা: ৳০</div>
+        </button>
+        <button type="button" id="homeMiniBankBtn" class="home-mini-card bank-mini">
+          <div class="home-mini-title" data-i18n="bankBalanceMini">🏦 ব্যাংক ব্যালেন্স</div>
+          <div id="homeMiniBankVal" class="home-mini-val">৳০</div>
+          <div id="homeMiniBankSub" class="home-mini-sub">জমা: ৳০ | উত্তোলন: ৳০</div>
+        </button>
+      </div>
+
       <!-- Quick Add Actions -->
       <div class="quick-actions">
         <button type="button" id="quickAddIncome" class="action-btn btn-add-income" data-i18n="addIncome">+ নতুন আয়</button>
         <button type="button" id="quickAddExpense" class="action-btn btn-add-expense" data-i18n="addExpense">+ নতুন ব্যয়</button>
       </div>
 
+      <!-- 1-Tap Quick Shortcuts -->
+      <div class="home-shortcuts-row">
+        <button type="button" id="shortcutCounterBtn" class="shortcut-pill" data-i18n="shortcutCounter">🧮 টাকা গণনা</button>
+        <button type="button" id="shortcutDuesBtn" class="shortcut-pill" data-i18n="shortcutDues">👥 সদস্য বকেয়া</button>
+        <button type="button" id="shortcutWaBtn" class="shortcut-pill" data-i18n="shortcutWa">📋 রিপোর্ট কপি</button>
+      </div>
+
       <!-- Ratio Visual -->
-      <div class="panel-card collapsed">
+      <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="ratioTitle">আয় বনাম ব্যয়ের অনুপাত</h2>
         </div>
@@ -121,7 +144,7 @@
       </div>
 
       <!-- Recent Transactions -->
-      <div class="panel-card collapsed">
+      <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="recentTitle">সাম্প্রতিক লেনদেন</h2>
           <button type="button" id="seeAllBtn" class="link-btn" data-i18n="seeAll">সকল হিসাব দেখুন →</button>
@@ -133,12 +156,13 @@
     <!-- LEDGER VIEW -->
     <section id="view-ledger" class="view-section">
       <div class="filter-bar">
-        <input type="search" id="ledgerSearch" class="search-input" placeholder="নাম, খাত বা ধরন দিয়ে অনুসন্ধান করুন...">
+        <input type="search" id="ledgerSearch" class="search-input" placeholder="নাম, খাত বা ধরন দিয়ে অনুসন্ধান করুন...">
         <div class="filter-row">
           <select id="ledgerTypeFilter" class="select-input">
             <option value="all" data-i18n="allTypes">সকল ধরন</option>
             <option value="income" data-i18n="incomeOnly">কেবল আয়</option>
             <option value="expense" data-i18n="expenseOnly">কেবল ব্যয়</option>
+            <option value="due" data-i18n="dueOnly">কেবল বকেয়া</option>
           </select>
           <select id="ledgerCatFilter" class="select-input"></select>
         </div>
@@ -148,6 +172,13 @@
 
     <!-- REPORTS VIEW -->
     <section id="view-reports" class="view-section">
+      <div id="repSubTabs" class="rep-subtabs">
+        <button type="button" class="rep-subtab-btn active" data-rep-sub="overview" data-i18n="repTabOverview">📊 সারসংক্ষেপ</button>
+        <button type="button" class="rep-subtab-btn" data-rep-sub="dues" data-i18n="repTabDues">⏳ বকেয়া</button>
+        <button type="button" class="rep-subtab-btn" data-rep-sub="bank" data-i18n="repTabBank">🏦 ব্যাংক</button>
+        <button type="button" class="rep-subtab-btn" data-rep-sub="export" data-i18n="repTabExport">📄 রিপোর্ট</button>
+      </div>
+<div class="rep-subpane active" data-rep-pane="overview">
       <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="reportTitle">২০২৬ কীর্তন চূড়ান্ত আর্থিক প্রতিবেদন</h2>
@@ -176,7 +207,7 @@
       </div>
 
       <!-- Budget vs Actual Expense Alert -->
-      <div class="panel-card collapsed">
+      <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="budgetTitle">বাজেট বনাম প্রকৃত ব্যয় সতর্কবার্তা</h2>
         </div>
@@ -203,7 +234,7 @@
       </div>
 
       <!-- 2025 vs 2026 Comparison -->
-      <div class="panel-card collapsed">
+      <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="compareTitle">২০২৫ বনাম ২০২৬ তুলনা</h2>
         </div>
@@ -229,8 +260,10 @@
         </div>
       </div>
 
+</div>
+<div class="rep-subpane" data-rep-pane="dues">
       <!-- Members Fixed Pranami & Due Tracker -->
-      <div class="panel-card collapsed" id="memberDuesCard">
+      <div class="panel-card" id="memberDuesCard">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="memberDueTitle">সদস্যদের নির্ধারিত প্রণামী ও বকেয়া</h2>
         </div>
@@ -241,7 +274,7 @@
             <div id="memberTotalFixed" class="member-summary-val">৳০</div>
           </div>
           <div class="member-summary-box">
-            <div class="date-label-small" data-i18n="lblMemberPaidSum">মোট প্রদেয়</div>
+            <div class="date-label-small" data-i18n="lblMemberPaidSum">মোট জমা (প্রদত্ত)</div>
             <div id="memberTotalPaid" class="member-summary-val paid">৳০</div>
           </div>
           <div class="member-summary-box">
@@ -271,7 +304,7 @@
       </div>
 
       <!-- Puja & Bhog Materials Purchase Tracker -->
-      <div class="panel-card collapsed" id="pujaPurchaseCard">
+      <div class="panel-card" id="pujaPurchaseCard">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="purchaseTitle">পূজা ও ভোগের মালামাল বিক্রয় (প্রাপ্তি ও বকেয়া)</h2>
         </div>
@@ -307,7 +340,7 @@
       </div>
 
       <!-- Expense Category-wise Dues Tracker -->
-      <div class="panel-card collapsed" id="expenseDuesCard">
+      <div class="panel-card" id="expenseDuesCard">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="expDueTitle">ব্যয়ের খাতভিত্তিক বকেয়া (বাকি হিসাব)</h2>
           <span id="expenseDueTotalVal" class="due-badge due">মোট: ৳০</span>
@@ -326,8 +359,10 @@
         <div id="expenseDuesList"></div>
       </div>
 
+</div>
+<div class="rep-subpane" data-rep-pane="bank">
       <!-- Bank Deposit & Withdrawal Tracker -->
-      <div class="panel-card collapsed" id="bankTrackerCard">
+      <div class="panel-card" id="bankTrackerCard">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="bankTitle">ব্যাংক হিসাব (জমা ও উত্তোলন)</h2>
         </div>
@@ -374,21 +409,23 @@
 
 
 
-      <div class="panel-card collapsed">
+</div>
+<div class="rep-subpane" data-rep-pane="export">
+      <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="catIncomeTitle">খাতভিত্তিক আয় বিশ্লেষণ</h2>
         </div>
         <div id="reportIncomeCats"></div>
       </div>
 
-      <div class="panel-card collapsed">
+      <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="catExpenseTitle">খাতভিত্তিক ব্যয় বিশ্লেষণ</h2>
         </div>
         <div id="reportExpenseCats"></div>
       </div>
 
-      <div class="panel-card collapsed">
+      <div class="panel-card">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="whatsappToolsTitle">হোয়াটসঅ্যাপ প্রতিবেদন</h2>
           <div class="date-filter-pills">
@@ -400,11 +437,12 @@
         <div class="wa-btn-row">
           <button type="button" id="copyWhatsappBtn" class="action-btn btn-add-income" data-i18n="btnCopyWhatsapp">📋 হোয়াটসঅ্যাপ প্রতিবেদন কপি করুন</button>
           <button type="button" id="pdfReportBtn" class="btn-outline" data-i18n="btnPdfReport">📄 PDF সেভ / প্রিন্ট</button>
+          <button type="button" id="downloadReportHtmlBtn" class="btn-outline" data-i18n="btnDownloadReport">📥 রিপোর্ট ফাইল ডাউনলোড</button>
           <button type="button" id="exportJsonBtn" class="btn-outline" data-i18n="btnBackupJson">ব্যাকআপ (JSON)</button>
           <button type="button" id="importJsonBtn" class="btn-outline" data-i18n="btnRestoreJson">রিস্টোর (JSON)</button>
           <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;">
         </div>
-      </div>
+      </div></div>
     </section>
 
     <!-- CASH COUNTER VIEW (টাকা গণনা) -->
@@ -414,17 +452,36 @@
           <div class="counter-hero-label" data-i18n="counterTotalLabel">গণনাকৃত মোট টাকা</div>
           <div id="counterGrandTotal" class="counter-hero-total">৳০</div>
         </div>
-        <div class="counter-hero-notes">
-          <div id="counterTotalNotes">০ টি নোট</div>
-          <div id="counterChangeSummary" style="font-size:0.7rem;opacity:0.9;">+০ / −০</div>
-        </div>
       </div>
 
+      <div class="counter-diff-card">
+        <div class="counter-diff-grid">
+          <div class="counter-diff-box">
+            <div class="date-label-small" data-i18n="lblExpectedCash">হাতে থাকা স্থিতি (হিসাব)</div>
+            <div id="counterExpectedCash" class="counter-diff-val">৳০</div>
+          </div>
+          <div class="counter-diff-box">
+            <div class="date-label-small" data-i18n="lblCountedCash">গণনাকৃত মোট (নোট+কয়েন)</div>
+            <div id="counterCountedMirror" class="counter-diff-val" style="color:#059669;">৳০</div>
+          </div>
+        </div>
+        <div id="counterDiffBanner" class="budget-alert-box ok" style="margin-top:0;text-align:center;"></div>
+      </div>
+
+      <div class="coin-section-title" style="margin-top:4px;">
+        <span data-i18n="notesSectionTitle">💵 কাগজের নোট</span>
+        <span id="notesSubtotalBadge" style="font-size:0.78rem;color:#059669;">৳০</span>
+      </div>
       <div id="denomList" class="denom-list"></div>
 
-      <div class="quick-actions" style="margin-top:14px;">
-        <button type="button" id="counterToIncomeBtn" class="action-btn btn-add-income" data-i18n="counterToIncome">+ আয়ে যোগ করুন</button>
-        <button type="button" id="counterResetBtn" class="btn-danger-outline" data-i18n="counterReset">সব শূন্য (০) করুন</button>
+      <div class="coin-section-title">
+        <span data-i18n="coinsSectionTitle">🪙 কয়েন / খুচরা টাকা</span>
+        <span id="coinsSubtotalBadge" style="font-size:0.78rem;color:#b45309;">৳০</span>
+      </div>
+      <div id="coinDenomList" class="denom-list"></div>
+
+      <div style="margin-top:14px;">
+        <button type="button" id="counterResetBtn" class="btn-danger-outline" style="width:100%;" data-i18n="counterReset">সব শূন্য (০) করুন</button>
       </div>
     </section>
   </main>
@@ -476,12 +533,14 @@
         <!-- Income-specific: Person's Name -->
         <div class="form-group" id="incomePersonGroup">
           <label class="form-label" for="entryPersonName" data-i18n="lblPersonName">ব্যক্তির নাম</label>
-          <input type="text" id="entryPersonName" class="text-input" autocomplete="off">
+          <input type="text" id="entryPersonName" class="text-input" list="memberNamesDatalist" autocomplete="off">
+          <datalist id="memberNamesDatalist"></datalist>
         </div>
         <!-- Expense-specific: Category Type -->
         <div class="form-group" id="expenseTypeGroup" style="display:none;">
           <label class="form-label" for="entryExpenseType" data-i18n="lblExpenseType">খাতের ধরন</label>
-          <input type="text" id="entryExpenseType" class="text-input" autocomplete="off">
+          <input type="text" id="entryExpenseType" class="text-input" list="expenseItemsDatalist" autocomplete="off">
+          <datalist id="expenseItemsDatalist"></datalist>
         </div>
         <div class="form-group">
           <label class="form-label" for="entryAmount" data-i18n="lblAmount">টাকার পরিমাণ (৳)</label>
@@ -520,6 +579,7 @@
     </div>
   </div>
 
+  <div id="printReportContainer"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./app.js"></script>
