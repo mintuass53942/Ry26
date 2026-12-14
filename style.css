@@ -1839,3 +1839,24 @@ button.inkind-pill.active {
   color: #a7f3d0;
   border-color: #059669;
 }
+
+/* Official Print / PDF Styles */
+.pdf-letterhead{text-align:center;border-bottom:3px double #047857;padding-bottom:12px;margin-bottom:16px;}
+.pdf-org-badge{display:inline-block;font-size:11px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:2px 10px;border-radius:999px;margin-bottom:6px;}
+.pdf-letterhead h1{margin:0;font-size:21px;color:#064e3b;}
+.pdf-evt-sub{font-size:14px;font-weight:700;color:#1e293b;margin-top:3px;}
+.pdf-date-line{font-size:12px;color:#475569;margin-top:4px;}
+.pdf-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.pdf-kpi{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#ffffff;}
+.pdf-kpi-lbl{font-size:11.5px;font-weight:700;color:#475569;}
+.pdf-kpi-val{font-size:15.5px;font-weight:800;margin-top:2px;}
+.pdf-sec-title{font-size:14px;font-weight:800;color:#0f172a;border-left:4px solid #047857;padding-left:8px;margin:16px 0 8px;}
+.pdf-cat-box{margin-bottom:10px;break-inside:avoid;}
+.pdf-cat-head{font-weight:800;font-size:12.5px;padding:6px 10px;border-radius:6px;display:flex;justify-content:space-between;margin-bottom:3px;}
+.pdf-block{margin-bottom:12px;break-inside:avoid;}
+.pdf-table{width:100%;border-collapse:collapse;font-size:12px;}
+.pdf-table th,.pdf-table td{padding:5px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.pdf-table tbody tr:nth-child(even){background:#f8fafc;}
+.pdf-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:32px;padding-top:10px;break-inside:avoid;font-size:12px;}
+.pdf-sig-box{text-align:center;}
+.pdf-sig-line{border-top:1px solid #64748b;width:72%;margin:0 auto 6px;}

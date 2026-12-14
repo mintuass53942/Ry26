@@ -4100,15 +4100,58 @@
           if (!map.has(cat)) map.set(cat, []);
           map.get(cat).push(e);
         });
-        return Array.from(map.entries());
+        return Array.from(map.entries()).sort((a, b) => {
+          const sa = a[1].reduce((s, it) => s + (Number(it.amount) || 0), 0);
+          const sb = b[1].reduce((s, it) => s + (Number(it.amount) || 0), 0);
+          return sb - sa;
+        });
       };
 
-      const renderCatSection = (title, groups) => {
-        if (!groups.length) return `<h3>${escapeHtml(title)}</h3><p style="color:#64748b;font-size:13px;">কোনো হিসাব নেই।</p>`;
-        return `<h3>${escapeHtml(title)}</h3>` + groups.map(([cat, items]) => {
+      const incGroups = groupByCat('income');
+      const expGroups = groupByCat('expense');
+
+      const renderCatAnalysisTable = (title, groups, grandTotal, accent, softBg) => {
+        if (!groups.length) return '';
+        const rows = groups.map(([cat, items], idx) => {
           const sum = items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-          const rows = items.map((it) => `<tr><td>${escapeHtml(formatDateDisplay(it.date))}</td><td>${escapeHtml(getEntryDetailText(it))}</td><td style="text-align:right;font-weight:700;">${escapeHtml(formatMoney(it.amount))}</td></tr>`).join('');
-          return `<div style="margin-bottom:12px;"><div style="font-weight:800;background:#f1f5f9;padding:6px 10px;border-radius:6px;display:flex;justify-content:space-between;"><span>${escapeHtml(cat)}</span><span>${escapeHtml(formatMoney(sum))}</span></div><table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;">${rows}</table></div>`;
+          const pct = grandTotal > 0 ? Math.round((sum / grandTotal) * 100) : 0;
+          return `<tr>
+            <td style="width:32px;color:#64748b;">${toDigits(idx + 1)}.</td>
+            <td style="font-weight:600;">${escapeHtml(cat)}</td>
+            <td style="text-align:center;color:#475569;">${toDigits(items.length)} টি</td>
+            <td style="width:95px;"><div style="background:#e2e8f0;height:7px;border-radius:999px;overflow:hidden;"><div style="width:${pct}%;background:${accent};height:100%;"></div></div></td>
+            <td style="text-align:right;font-weight:700;width:44px;color:${accent};">${toDigits(pct)}%</td>
+            <td style="text-align:right;font-weight:800;">${escapeHtml(formatMoney(sum))}</td>
+          </tr>`;
+        }).join('');
+        return `
+          <div class="pdf-block">
+            <h3 class="pdf-sec-title" style="border-left-color:${accent};">${escapeHtml(title)}</h3>
+            <table class="pdf-table">
+              <thead><tr style="background:${softBg};">
+                <th>ক্রম</th><th>খাতের নাম</th><th style="text-align:center;">এন্ট্রি</th><th colspan="2" style="text-align:right;">অনুপাত</th><th style="text-align:right;">মোট টাকা</th>
+              </tr></thead>
+              <tbody>${rows}</tbody>
+              <tfoot><tr style="background:#f8fafc;font-weight:800;">
+                <td colspan="5">সর্বমোট</td><td style="text-align:right;color:${accent};">${escapeHtml(formatMoney(grandTotal))}</td>
+              </tr></tfoot>
+            </table>
+          </div>
+        `;
+      };
+
+      const renderCatSection = (title, groups, accent, softBg) => {
+        if (!groups.length) return `<h3 class="pdf-sec-title" style="border-left-color:${accent};">${escapeHtml(title)}</h3><p style="color:#64748b;font-size:12px;">কোনো হিসাব নেই।</p>`;
+        return `<h3 class="pdf-sec-title" style="border-left-color:${accent};">${escapeHtml(title)}</h3>` + groups.map(([cat, items]) => {
+          const sum = items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+          const rows = items.map((it, idx) => `<tr><td style="width:34px;color:#64748b;">${toDigits(idx + 1)}.</td><td>${escapeHtml(getEntryDetailText(it))}</td><td style="text-align:right;font-weight:700;">${escapeHtml(formatMoney(it.amount))}</td></tr>`).join('');
+          return `<div class="pdf-cat-box">
+            <div class="pdf-cat-head" style="background:${softBg};border-left:3px solid ${accent};">
+              <span>${escapeHtml(cat)} (${toDigits(items.length)} টি)</span>
+              <span style="color:${accent};">${escapeHtml(formatMoney(sum))}</span>
+            </div>
+            <table class="pdf-table">${rows}</table>
+          </div>`;
         }).join('');
       };
 
@@ -4117,9 +4160,9 @@
           const fx = Math.max(0, Number(m.fixed) || 0);
           const pd = Math.max(0, Number(m.paid) || 0);
           const du = Math.max(0, fx - pd);
-          return `<tr><td>${toDigits(i + 1)}. ${escapeHtml(m.name)}</td><td style="text-align:right;">${escapeHtml(formatMoney(fx))}</td><td style="text-align:right;color:#059669;">${escapeHtml(formatMoney(pd))}</td><td style="text-align:right;color:#e11d48;font-weight:700;">${escapeHtml(formatMoney(du))}</td></tr>`;
+          return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td style="font-weight:600;">${escapeHtml(m.name)}</td><td style="text-align:right;">${escapeHtml(formatMoney(fx))}</td><td style="text-align:right;color:#059669;font-weight:700;">${escapeHtml(formatMoney(pd))}</td><td style="text-align:right;color:${du > 0 ? '#e11d48' : '#059669'};font-weight:800;">${escapeHtml(formatMoney(du))}</td></tr>`;
         }).join('');
-        return `<h3>👥 সদস্যদের নির্ধারিত প্রণামী ও বকেয়া</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">সদস্যের নাম</th><th style="text-align:right;padding:5px 8px;">নির্ধারিত</th><th style="text-align:right;padding:5px 8px;">প্রদেয়</th><th style="text-align:right;padding:5px 8px;">বকেয়া</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f8fafc;font-weight:800;"><td style="padding:5px 8px;">মোট</td><td style="text-align:right;padding:5px 8px;">${escapeHtml(formatMoney(mFixed))}</td><td style="text-align:right;padding:5px 8px;color:#059669;">${escapeHtml(formatMoney(mPaid))}</td><td style="text-align:right;padding:5px 8px;color:#e11d48;">${escapeHtml(formatMoney(mDue))}</td></tr></tfoot></table>`;
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#0d9488;">👥 সদস্যদের নির্ধারিত প্রণামী ও বকেয়া</h3><table class="pdf-table"><thead><tr style="background:#f0fdfa;"><th>ক্রম</th><th>সদস্যের নাম</th><th style="text-align:right;">নির্ধারিত</th><th style="text-align:right;">প্রদেয়</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f8fafc;font-weight:800;"><td colspan="2">সর্বমোট</td><td style="text-align:right;">${escapeHtml(formatMoney(mFixed))}</td><td style="text-align:right;color:#059669;">${escapeHtml(formatMoney(mPaid))}</td><td style="text-align:right;color:#e11d48;">${escapeHtml(formatMoney(mDue))}</td></tr></tfoot></table></div>`;
       })() : '';
 
       const saleSection = (state.extras.purchases || []).length ? (() => {
@@ -4127,22 +4170,22 @@
           const fx = Math.max(0, Number(p.fixed) || 0);
           const pd = Math.max(0, Number(p.paid) || 0);
           const du = Math.max(0, fx - pd);
-          return `<tr><td>${toDigits(i + 1)}. ${escapeHtml(p.name)}</td><td style="text-align:right;">${escapeHtml(formatMoney(fx))}</td><td style="text-align:right;color:#059669;">${escapeHtml(formatMoney(pd))}</td><td style="text-align:right;color:#e11d48;font-weight:700;">${escapeHtml(formatMoney(du))}</td></tr>`;
+          return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td style="font-weight:600;">${escapeHtml(p.name)}</td><td style="text-align:right;">${escapeHtml(formatMoney(fx))}</td><td style="text-align:right;color:#059669;font-weight:700;">${escapeHtml(formatMoney(pd))}</td><td style="text-align:right;color:${du > 0 ? '#e11d48' : '#059669'};font-weight:800;">${escapeHtml(formatMoney(du))}</td></tr>`;
         }).join('');
-        return `<h3>🪔 পূজা ও ভোগ মালামাল বিক্রয় (প্রাপ্তি ও বকেয়া)</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">বিবরণ</th><th style="text-align:right;padding:5px 8px;">নির্ধারিত</th><th style="text-align:right;padding:5px 8px;">প্রাপ্তি</th><th style="text-align:right;padding:5px 8px;">বকেয়া</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f8fafc;font-weight:800;"><td style="padding:5px 8px;">মোট</td><td style="text-align:right;padding:5px 8px;">${escapeHtml(formatMoney(sFixed))}</td><td style="text-align:right;padding:5px 8px;color:#059669;">${escapeHtml(formatMoney(sPaid))}</td><td style="text-align:right;padding:5px 8px;color:#e11d48;">${escapeHtml(formatMoney(sDue))}</td></tr></tfoot></table>`;
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#ea580c;">🪔 পূজা ও ভোগ মালামাল বিক্রয় (প্রাপ্তি ও বকেয়া)</h3><table class="pdf-table"><thead><tr style="background:#fff7ed;"><th>ক্রম</th><th>বিবরণ</th><th style="text-align:right;">নির্ধারিত</th><th style="text-align:right;">প্রাপ্তি</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f8fafc;font-weight:800;"><td colspan="2">সর্বমোট</td><td style="text-align:right;">${escapeHtml(formatMoney(sFixed))}</td><td style="text-align:right;color:#059669;">${escapeHtml(formatMoney(sPaid))}</td><td style="text-align:right;color:#e11d48;">${escapeHtml(formatMoney(sDue))}</td></tr></tfoot></table></div>`;
       })() : '';
 
       const expDueSection = (state.extras.expenseDues || []).length ? (() => {
-        const rows = state.extras.expenseDues.map((d, i) => `<tr><td>${toDigits(i + 1)}. ${escapeHtml(getCategoryLabel('expense', d.category))}</td><td>${escapeHtml(d.desc)}</td><td style="text-align:right;color:#e11d48;font-weight:700;">${escapeHtml(formatMoney(d.amount))}</td></tr>`).join('');
-        return `<h3>🧾 ব্যয়ের খাতভিত্তিক বকেয়া (মোট: ${escapeHtml(formatMoney(eDue))})</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">খাত</th><th style="text-align:left;padding:5px 8px;">বিবরণ</th><th style="text-align:right;padding:5px 8px;">বকেয়া</th></tr></thead><tbody>${rows}</tbody></table>`;
+        const rows = state.extras.expenseDues.map((d, i) => `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td>${escapeHtml(getCategoryLabel('expense', d.category))}</td><td style="font-weight:600;">${escapeHtml(d.desc)}</td><td style="text-align:right;color:#e11d48;font-weight:800;">${escapeHtml(formatMoney(d.amount))}</td></tr>`).join('');
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#e11d48;">🧾 ব্যয়ের খাতভিত্তিক বকেয়া (মোট: ${escapeHtml(formatMoney(eDue))})</h3><table class="pdf-table"><thead><tr style="background:#fff1f2;"><th>ক্রম</th><th>খাত</th><th>বিবরণ</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       })() : '';
 
       const bankSection = (bkOpen > 0 || (state.extras.bankTxs || []).length) ? (() => {
-        const rows = (state.extras.bankTxs || []).map((b) => {
+        const rows = (state.extras.bankTxs || []).map((b, i) => {
           const lbl = b.type === 'deposit' ? 'ব্যাংকে জমা (+)' : 'ব্যাংক উত্তোলন (−)';
-          return `<tr><td>${escapeHtml(formatDateDisplay(b.date || getTodayISO()))}</td><td>${escapeHtml(lbl)} — ${escapeHtml(b.note || lbl)}</td><td style="text-align:right;font-weight:700;">${escapeHtml(formatMoney(b.amount))}</td></tr>`;
+          return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td>${escapeHtml(lbl)} — ${escapeHtml(b.note || lbl)}</td><td style="text-align:right;font-weight:700;">${escapeHtml(formatMoney(b.amount))}</td></tr>`;
         }).join('');
-        return `<h3>🏦 ব্যাংক হিসাব</h3><p style="font-size:12px;margin:4px 0 8px;">নির্ধারিত/পূর্বের স্থিতি: <strong>${escapeHtml(formatMoney(bkOpen))}</strong> | মোট জমা: <strong>${escapeHtml(formatMoney(bkDep))}</strong> | মোট উত্তোলন: <strong>${escapeHtml(formatMoney(bkWdr))}</strong> | বর্তমান ব্যাংক ব্যালেন্স: <strong>${escapeHtml(formatMoney(bkBal))}</strong></p>${rows ? `<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><tbody>${rows}</tbody></table>` : ''}`;
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#0284c7;">🏦 ব্যাংক হিসাব</h3><p style="font-size:12px;margin:4px 0 8px;">নির্ধারিত/পূর্বের স্থিতি: <strong>${escapeHtml(formatMoney(bkOpen))}</strong> | মোট জমা: <strong>${escapeHtml(formatMoney(bkDep))}</strong> | মোট উত্তোলন: <strong>${escapeHtml(formatMoney(bkWdr))}</strong> | বর্তমান ব্যাংক ব্যালেন্স: <strong style="color:#0284c7;">${escapeHtml(formatMoney(bkBal))}</strong></p>${rows ? `<table class="pdf-table"><tbody>${rows}</tbody></table>` : ''}</div>`;
       })() : '';
 
       const budgetEfSection = (() => {
@@ -4150,8 +4193,8 @@
         const efs = state.extras.emergencyFunds || [];
         if (!bLim && !efs.length) return '';
         let efTot = 0;
-        const rows = efs.map((f) => { efTot += Math.max(0, Number(f.amount) || 0); return `<tr><td>${escapeHtml(f.name)}</td><td style="text-align:right;font-weight:700;color:#059669;">${escapeHtml(formatMoney(f.amount))}</td></tr>`; }).join('');
-        return `<h3>📊 বাজেট ও ইমারজেন্সি ফান্ড</h3>${bLim ? `<p style="font-size:12px;margin:4px 0;">বাজেট: <strong>${escapeHtml(formatMoney(bLim))}</strong> | প্রকৃত ব্যয়: <strong>${escapeHtml(formatMoney(exp))}</strong> (${toDigits(Math.round((exp / bLim) * 100))}%)</p>` : ''}${efs.length ? `<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">ইমারজেন্সি ফান্ড দাতা</th><th style="text-align:right;padding:5px 8px;">টাকা (মোট: ${escapeHtml(formatMoney(efTot))})</th></tr></thead><tbody>${rows}</tbody></table>` : ''}`;
+        const rows = efs.map((f, i) => { efTot += Math.max(0, Number(f.amount) || 0); return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td>${escapeHtml(f.name)}</td><td style="text-align:right;font-weight:700;color:#059669;">${escapeHtml(formatMoney(f.amount))}</td></tr>`; }).join('');
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#d97706;">📊 বাজেট ও ইমারজেন্সি ফান্ড</h3>${bLim ? `<p style="font-size:12px;margin:4px 0 8px;">নির্ধারিত বাজেট: <strong>${escapeHtml(formatMoney(bLim))}</strong> | প্রকৃত ব্যয়: <strong>${escapeHtml(formatMoney(exp))}</strong> (${toDigits(Math.round((exp / bLim) * 100))}%)</p>` : ''}${efs.length ? `<table class="pdf-table"><thead><tr style="background:#fffbeb;"><th>ক্রম</th><th>ইমারজেন্সি ফান্ড দাতা</th><th style="text-align:right;">টাকা (মোট: ${escapeHtml(formatMoney(efTot))})</th></tr></thead><tbody>${rows}</tbody></table>` : ''}</div>`;
       })();
 
       const counterSection = (() => {
@@ -4161,67 +4204,80 @@
         const diff = cb.grandTotal - cashBal;
         const diffStr = diff === 0 ? 'মিলেছে (৳০)' : ((diff > 0 ? '+' : '−') + formatMoney(Math.abs(diff)));
         const rows = allItems.map((x) => `<tr><td>${escapeHtml(x.label)}</td><td style="text-align:center;">${toDigits(x.count)} টি</td><td style="text-align:right;font-weight:700;">${escapeHtml(formatMoney(x.sub))}</td></tr>`).join('');
-        return `<h3>🧮 টাকা গণনার বিবরণ (নোট ও কয়েন)</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">মূল্যমান</th><th style="text-align:center;padding:5px 8px;">সংখ্যা</th><th style="text-align:right;padding:5px 8px;">মোট টাকা</th></tr></thead><tbody>${rows}</tbody></table><div style="font-size:13px;font-weight:800;display:flex;justify-content:space-between;background:#ecfdf5;padding:8px 10px;border-radius:6px;"><span>গণনাকৃত সর্বমোট: ${escapeHtml(formatMoney(cb.grandTotal))}</span><span>হাতে স্থিতির পার্থক্য: ${escapeHtml(diffStr)}</span></div>`;
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#059669;">🧮 টাকা গণনার বিবরণ (নোট ও কয়েন)</h3><table class="pdf-table"><thead><tr style="background:#ecfdf5;"><th>মূল্যমান</th><th style="text-align:center;">সংখ্যা</th><th style="text-align:right;">মোট টাকা</th></tr></thead><tbody>${rows}</tbody></table><div style="font-size:12.5px;font-weight:800;display:flex;justify-content:space-between;background:#ecfdf5;padding:8px 10px;border-radius:6px;margin-top:6px;"><span>গণনাকৃত সর্বমোট: ${escapeHtml(formatMoney(cb.grandTotal))}</span><span>হাতে স্থিতির পার্থক্য: ${escapeHtml(diffStr)}</span></div></div>`;
       })();
 
       const inKindSection = (state.extras.inKindDonations || []).length ? (() => {
         const sumMap = new Map();
         const rows = state.extras.inKindDonations.map((d, i) => {
-          const k = `${d.item}__${d.unit}`;
-          sumMap.set(k, { item: d.item, unit: d.unit, total: (sumMap.get(k)?.total || 0) + (Number(d.qty) || 0) });
-          return `<tr><td>${toDigits(i + 1)}. ${escapeHtml(formatDateDisplay(d.date || getTodayISO()))}</td><td>${escapeHtml(d.donor)}</td><td>${escapeHtml(d.item)}</td><td style="text-align:right;font-weight:700;">${escapeHtml(toDigits(d.qty))} ${escapeHtml(d.unit)}</td></tr>`;
+          const itemName = String(d.item || '').trim();
+          const unitName = String(d.unit || '').trim();
+          const qVal = parseLocaleNum(d.qty);
+          const safeQ = Number.isFinite(qVal) && qVal > 0 ? qVal : 0;
+          const k = `${itemName}__${unitName}`;
+          sumMap.set(k, { item: itemName, unit: unitName, total: Math.round(((sumMap.get(k)?.total || 0) + safeQ) * 100) / 100 });
+          return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td style="font-weight:600;">${escapeHtml(d.donor)}</td><td>${escapeHtml(itemName)}</td><td style="text-align:right;font-weight:700;">${escapeHtml(toDigits(d.qty))} ${escapeHtml(unitName)}</td></tr>`;
         }).join('');
         const sumStr = Array.from(sumMap.values()).map((x) => `${escapeHtml(x.item)}: <strong>${escapeHtml(toDigits(x.total))} ${escapeHtml(x.unit)}</strong>`).join(' | ');
-        return `<h3>🌾 পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)</h3><p style="font-size:12px;margin:4px 0 8px;">মোট পণ্য: ${sumStr}</p><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">তারিখ</th><th style="text-align:left;padding:5px 8px;">ব্যক্তি / প্রতিষ্ঠান</th><th style="text-align:left;padding:5px 8px;">পণ্য</th><th style="text-align:right;padding:5px 8px;">পরিমাণ</th></tr></thead><tbody>${rows}</tbody></table>`;
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#16a34a;">🌾 পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)</h3><p style="font-size:12px;margin:4px 0 8px;">মোট পণ্য: ${sumStr}</p><table class="pdf-table"><thead><tr style="background:#f0fdf4;"><th>ক্রম</th><th>ব্যক্তি / প্রতিষ্ঠান</th><th>পণ্য</th><th style="text-align:right;">পরিমাণ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       })() : '';
 
+      const sigHtml = (() => {
+        const cName = (state.extras.cashierName || '').trim();
+        const cPhone = (state.extras.cashierPhone || '').trim();
+        const aName = (state.extras.asstCashierName || '').trim();
+        const aPhone = (state.extras.asstCashierPhone || '').trim();
+        return `<div class="pdf-sig-grid">
+          <div class="pdf-sig-box">
+            <div class="pdf-sig-line"></div>
+            <div style="font-weight:800;color:#064e3b;">ক্যাশিয়ার</div>
+            <div style="margin-top:2px;font-weight:700;">${escapeHtml(cName || '........................')}</div>
+            ${cPhone ? `<div style="color:#475569;font-size:11px;">📞 ${escapeHtml(cPhone)}</div>` : ''}
+          </div>
+          <div class="pdf-sig-box">
+            <div class="pdf-sig-line"></div>
+            <div style="font-weight:800;color:#064e3b;">সহকারী ক্যাশিয়ার</div>
+            <div style="margin-top:2px;font-weight:700;">${escapeHtml(aName || '........................')}</div>
+            ${aPhone ? `<div style="color:#475569;font-size:11px;">📞 ${escapeHtml(aPhone)}</div>` : ''}
+          </div>
+        </div>`;
+      })();
+
       return `
-        <div style="text-align:center;border-bottom:2px solid #047857;padding-bottom:10px;margin-bottom:14px;">
-          <h1 style="margin:0;font-size:20px;color:#064e3b;">${escapeHtml(getSanghaName())} — ${escapeHtml(getEventTitle())}</h1>
-          <div style="font-size:13px;color:#475569;margin-top:4px;">চূড়ান্ত আর্থিক ও বকেয়া প্রতিবেদন • ${escapeHtml(formatTodayBanner())}</div>
+        <div class="pdf-letterhead">
+          <div class="pdf-org-badge">অফিসিয়াল চূড়ান্ত আর্থিক প্রতিবেদন</div>
+          <h1>${escapeHtml(getSanghaName())}</h1>
+          <div class="pdf-evt-sub">${escapeHtml(getEventTitle())}</div>
+          <div class="pdf-date-line">প্রতিবেদনের তারিখ: ${escapeHtml(formatTodayBanner())}</div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;font-size:13px;">
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>মোট আয়:</strong><br><span style="color:#059669;font-size:16px;font-weight:800;">${escapeHtml(formatMoney(inc))}</span></div>
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>মোট ব্যয়:</strong><br><span style="color:#e11d48;font-size:16px;font-weight:800;">${escapeHtml(formatMoney(exp))}</span></div>
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>হাতে নগদ স্থিতি:</strong><br><span style="color:#0f766e;font-size:16px;font-weight:800;">${escapeHtml(formatMoney(cashBal))}</span></div>
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>ব্যাংক ব্যালেন্স:</strong><br><span style="color:#0284c7;font-size:15px;font-weight:800;">${escapeHtml(formatMoney(bkBal))}</span></div>
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>বকেয়া স্থিতি (নিট):</strong><br><span style="color:#b45309;font-size:15px;font-weight:800;">${escapeHtml(formatMoney(netDue))}</span></div>
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>পাওনা / দেনা:</strong><br><span style="font-size:12px;font-weight:700;">পাওনা: ${escapeHtml(formatMoney(recDue))}<br>দেনা: ${escapeHtml(formatMoney(eDue))}</span></div>
+
+        <div class="pdf-kpi-grid">
+          <div class="pdf-kpi" style="border-top:3px solid #059669;"><div class="pdf-kpi-lbl">মোট আয়</div><div class="pdf-kpi-val" style="color:#059669;">${escapeHtml(formatMoney(inc))}</div></div>
+          <div class="pdf-kpi" style="border-top:3px solid #e11d48;"><div class="pdf-kpi-lbl">মোট ব্যয়</div><div class="pdf-kpi-val" style="color:#e11d48;">${escapeHtml(formatMoney(exp))}</div></div>
+          <div class="pdf-kpi" style="border-top:3px solid #0f766e;"><div class="pdf-kpi-lbl">হাতে নগদ স্থিতি</div><div class="pdf-kpi-val" style="color:#0f766e;">${escapeHtml(formatMoney(cashBal))}</div></div>
+          <div class="pdf-kpi" style="border-top:3px solid #0284c7;"><div class="pdf-kpi-lbl">ব্যাংক ব্যালেন্স</div><div class="pdf-kpi-val" style="color:#0284c7;">${escapeHtml(formatMoney(bkBal))}</div></div>
+          <div class="pdf-kpi" style="border-top:3px solid #b45309;"><div class="pdf-kpi-lbl">বকেয়া স্থিতি (নিট)</div><div class="pdf-kpi-val" style="color:#b45309;">${escapeHtml(formatMoney(netDue))}</div></div>
+          <div class="pdf-kpi" style="border-top:3px solid #6366f1;"><div class="pdf-kpi-lbl">পাওনা / দেনা</div><div style="font-size:11.5px;font-weight:700;margin-top:3px;">পাওনা: ${escapeHtml(formatMoney(recDue))}<br>দেনা: ${escapeHtml(formatMoney(eDue))}</div></div>
         </div>
-        ${renderCatSection('আয়ের খাতভিত্তিক বিবরণ', groupByCat('income'))}
+
+        ${renderCatAnalysisTable('📥 খাতভিত্তিক আয় বিশ্লেষণ', incGroups, inc, '#059669', '#ecfdf5')}
+        ${renderCatAnalysisTable('📤 খাতভিত্তিক ব্যয় বিশ্লেষণ', expGroups, exp, '#e11d48', '#fff1f2')}
+        ${renderCatSection('বিস্তারিত আয়ের খাতভিত্তিক তালিকা', incGroups, '#059669', '#ecfdf5')}
         ${inKindSection}
-        ${renderCatSection('ব্যয়ের খাতভিত্তিক বিবরণ', groupByCat('expense'))}
+        ${renderCatSection('বিস্তারিত ব্যয়ের খাতভিত্তিক তালিকা', expGroups, '#e11d48', '#fff1f2')}
         ${memberSection}
         ${saleSection}
         ${expDueSection}
         ${bankSection}
         ${budgetEfSection}
         ${counterSection}
-        ${(() => {
-          const cName = (state.extras.cashierName || '').trim();
-          const cPhone = (state.extras.cashierPhone || '').trim();
-          const aName = (state.extras.asstCashierName || '').trim();
-          const aPhone = (state.extras.asstCashierPhone || '').trim();
-          if (!cName && !aName) return '';
-          return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;padding-top:14px;border-top:1px dashed #cbd5e1;font-size:12px;">
-            <div style="text-align:center;">
-              <div style="font-weight:800;color:#064e3b;">ক্যাশিয়ার</div>
-              <div style="margin-top:4px;font-weight:700;">${escapeHtml(cName || '—')}</div>
-              ${cPhone ? `<div style="color:#475569;">📞 ${escapeHtml(cPhone)}</div>` : ''}
-            </div>
-            <div style="text-align:center;">
-              <div style="font-weight:800;color:#064e3b;">সহকারী ক্যাশিয়ার</div>
-              <div style="margin-top:4px;font-weight:700;">${escapeHtml(aName || '—')}</div>
-              ${aPhone ? `<div style="color:#475569;">📞 ${escapeHtml(aPhone)}</div>` : ''}
-            </div>
-          </div>`;
-        })()}
+        ${sigHtml}
       `;
     }
 
     function buildFullStandaloneReportDoc() {
       const inner = buildPrintableReportInnerHtml();
-      return `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(getSanghaName())} — ${escapeHtml(getEventTitle())}</title><style>body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;max-width:820px;margin:0 auto;padding:18px;color:#111827;background:#fff;}td{padding:4px 8px;border-bottom:1px solid #e2e8f0;}.no-print{text-align:center;margin-bottom:14px;}.btn{background:#047857;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}@media print{.no-print{display:none!important;}}</style></head><body><div class="no-print"><button class="btn" onclick="window.print()">🖨️ PDF সেভ / প্রিন্ট করুন</button></div>${inner}</body></html>`;
+      return `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(getSanghaName())} — ${escapeHtml(getEventTitle())}</title><style>@page{size:A4;margin:12mm;}body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;max-width:820px;margin:0 auto;padding:18px;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.pdf-letterhead{text-align:center;border-bottom:3px double #047857;padding-bottom:12px;margin-bottom:16px;}.pdf-org-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:2px 10px;border-radius:999px;margin-bottom:6px;}.pdf-letterhead h1{margin:0;font-size:21px;color:#064e3b;}.pdf-evt-sub{font-size:14px;font-weight:700;color:#1e293b;margin-top:3px;}.pdf-date-line{font-size:12px;color:#475569;margin-top:4px;}.pdf-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}.pdf-kpi{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#ffffff;}.pdf-kpi-lbl{font-size:11.5px;font-weight:700;color:#475569;}.pdf-kpi-val{font-size:15.5px;font-weight:800;margin-top:2px;}.pdf-sec-title{font-size:14px;font-weight:800;color:#0f172a;border-left:4px solid #047857;padding-left:8px;margin:16px 0 8px;}.pdf-cat-box{margin-bottom:10px;break-inside:avoid;}.pdf-cat-head{font-weight:800;font-size:12.5px;padding:6px 10px;border-radius:6px;display:flex;justify-content:space-between;margin-bottom:3px;}.pdf-block{margin-bottom:12px;break-inside:avoid;}.pdf-table{width:100%;border-collapse:collapse;font-size:12px;}.pdf-table th,.pdf-table td{padding:5px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}.pdf-table tbody tr:nth-child(even){background:#f8fafc;}.pdf-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:32px;padding-top:10px;break-inside:avoid;font-size:12px;}.pdf-sig-box{text-align:center;}.pdf-sig-line{border-top:1px solid #64748b;width:72%;margin:0 auto 6px;}.no-print{text-align:center;margin-bottom:14px;}.btn{background:#047857;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}@media print{.no-print{display:none!important;}body{padding:0;}}</style></head><body><div class="no-print"><button class="btn" onclick="window.print()">🖨️ PDF সেভ / প্রিন্ট করুন</button></div>${inner}</body></html>`;
     }
 
     document.getElementById('pdfReportBtn').addEventListener('click', () => {
