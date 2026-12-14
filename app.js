@@ -24,7 +24,8 @@
   const CATEGORIES = {
     income: [
       { id: 'inc_member', bn: 'রায়গড় সনাতনী সংঘের সদস্যদের প্রণামী', en: "Raygarh Sangha Members' Pronami" },
-      { id: 'inc_raygarh', bn: 'রায়গড় গ্রামবাসী ও শুভাকাঙ্ক্ষীদের প্রণামী', en: "Raygarh Residents & Well-Wishers' Pronami" },
+      { id: 'inc_raygarh', bn: 'রায়গড় গ্রামবাসী প্রণামী', en: "Raygarh Residents' Pronami" },
+      { id: 'inc_wellwisher', bn: 'শুভাকাঙ্ক্ষীদের প্রণামী', en: "Well-Wishers' Pronami" },
       { id: 'inc_other_villages', bn: 'বিভিন্ন গ্রামের প্রণামী', en: "Other Villages' Pronami" },
       { id: 'inc_prasad', bn: 'প্রসাদ ও ভোগ অনুদান', en: 'Prasad & Bhog Donation' },
       { id: 'inc_box', bn: 'প্রণামী বাক্স ও অস্থায়ী স্টল', en: 'Donation Box & Stalls' },
@@ -160,6 +161,8 @@
       lblCategorySelect: 'খাত নির্বাচন / লিখুন',
       categorySelectPlaceholder: 'খাত লিখুন বা তালিকা থেকে বাছুন',
       lblPersonName: 'ব্যক্তির নাম',
+      lblVillageName: 'গ্রামের নাম (ঐচ্ছিক)',
+      villagePlaceholder: 'যেমন: রায়গড় / ভাদেশ্বর',
       personPlaceholder: 'যেমন: মিন্টু দেবনাথ',
       lblExpenseType: 'খাতের ধরন',
       expenseTypePlaceholder: 'যেমন: মূল মঞ্চ ও লাইট ভাড়া',
@@ -183,6 +186,15 @@
       toastInvalidIncome: 'অনুগ্রহ করে ব্যক্তির নাম এবং সঠিক টাকার পরিমাণ লিখুন।',
       toastInvalidExpense: 'অনুগ্রহ করে খাতের ধরন এবং সঠিক টাকার পরিমাণ লিখুন।',
       toastStorageErr: 'সতর্কবার্তা: ব্রাউজার স্টোরেজে সংরক্ষণ করতে সমস্যা হয়েছে।',
+      sanghaModalTitle: 'সংঘ ও হিসাবের শিরোনাম পরিবর্তন',
+      lblSanghaName: 'সংঘ / প্রতিষ্ঠানের নাম',
+      lblEventTitle: 'অনুষ্ঠান / আয়-ব্যয় শিরোনাম',
+      lblCashierName: 'ক্যাশিয়ারের নাম',
+      lblCashierPhone: 'মোবাইল (ঐচ্ছিক)',
+      lblAsstCashierName: 'সহকারী ক্যাশিয়ারের নাম',
+      lblAsstCashierPhone: 'মোবাইল (ঐচ্ছিক)',
+      btnSaveSangha: 'সংরক্ষণ করুন',
+      toastSanghaSaved: 'সংঘের নাম হালনাগাদ করা হয়েছে।',
       installApp: 'অ্যাপ ইনস্টল'
     },
     en: {
@@ -301,6 +313,8 @@
       lblCategorySelect: 'Select or Type Category',
       categorySelectPlaceholder: 'Type or choose a category',
       lblPersonName: "Person's Name",
+      lblVillageName: 'Village Name (Optional)',
+      villagePlaceholder: 'e.g., Raygarh / Bhadeshwar',
       personPlaceholder: 'e.g., Mintu Debnath',
       lblExpenseType: 'Expense Type / Item',
       expenseTypePlaceholder: 'e.g., Main Stage & Lighting Rent',
@@ -324,35 +338,182 @@
       toastInvalidIncome: "Please enter the person's name and a valid amount.",
       toastInvalidExpense: 'Please enter the expense type and a valid amount.',
       toastStorageErr: 'Warning: Could not save to browser LocalStorage.',
+      sanghaModalTitle: 'Change Sangha & Title',
+      lblSanghaName: 'Sangha / Organization Name',
+      lblEventTitle: 'Event / Accounts Title',
+      lblCashierName: 'Cashier Name',
+      lblCashierPhone: 'Mobile (Optional)',
+      lblAsstCashierName: 'Assistant Cashier Name',
+      lblAsstCashierPhone: 'Mobile (Optional)',
+      btnSaveSangha: 'Save Name',
+      toastSanghaSaved: 'Sangha name updated.',
       installApp: 'Install App'
     }
   };
 
   const DEFAULT_MEMBERS_2026 = [
-    { id: 'mb_1', name: 'কাজল কান্তি দাস', fixed: 0, paid: 10000 },
-    { id: 'mb_2', name: 'ঝলক পাল', fixed: 0, paid: 1 },
-    { id: 'mb_3', name: 'অসিত শর্মা', fixed: 0, paid: 1 },
-    { id: 'mb_4', name: 'শ্যামল পাল', fixed: 0, paid: 1 },
-    { id: 'mb_5', name: 'দিসু চন্দ্র নাথ', fixed: 0, paid: 1000 },
-    { id: 'mb_6', name: 'নিপেন গং', fixed: 0, paid: 3500 },
-    { id: 'mb_7', name: 'প্রসেনজিৎ কর', fixed: 0, paid: 1 },
-    { id: 'mb_8', name: 'গৌরা রঞ্জন কর', fixed: 0, paid: 1 },
-    { id: 'mb_9', name: 'সমর রঞ্জন কর', fixed: 0, paid: 1 },
-    { id: 'mb_10', name: 'নির্মল কান্তি দে', fixed: 0, paid: 5000 },
-    { id: 'mb_11', name: 'প্রহল্লাদ দেবনাথ', fixed: 0, paid: 500 },
-    { id: 'mb_12', name: 'প্রভাস দেবনাথ', fixed: 0, paid: 10000 },
-    { id: 'mb_13', name: 'শংকর পাল', fixed: 0, paid: 2500 },
-    { id: 'mb_14', name: 'উৎপল পাল', fixed: 0, paid: 1 },
-    { id: 'mb_15', name: 'নরেন্দ্র দেবনাথ', fixed: 0, paid: 2050 },
-    { id: 'mb_16', name: 'বীরেন্দ্র দেবনাথ', fixed: 0, paid: 10000 },
-    { id: 'mb_17', name: 'হীরা লাল মোহান্ত', fixed: 0, paid: 1 },
-    { id: 'mb_18', name: 'প্রিতম শর্ম্মা', fixed: 0, paid: 2020 },
-    { id: 'mb_19', name: 'মহেশ দেবনাথ', fixed: 0, paid: 1500 },
-    { id: 'mb_20', name: 'মনোরঞ্জন দেবনাথ', fixed: 0, paid: 8000 },
-    { id: 'mb_21', name: 'মণিলাল শর্ম্মা', fixed: 0, paid: 2000 },
-    { id: 'mb_22', name: 'নগেন্দ্র দেবনাথ', fixed: 0, paid: 1500 },
-    { id: 'mb_23', name: 'মিহির লাল মোহান্ত', fixed: 0, paid: 2000 }
-  ];
+    {
+        "id": "mb_1",
+        "name": "কাজল কান্তি দাস",
+        "fixed": 10000,
+        "manualPaid": 10000,
+        "paid": 10000
+    },
+    {
+        "id": "mb_2",
+        "name": "ঝলক পাল",
+        "fixed": 17740,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_3",
+        "name": "অসিত শর্মা",
+        "fixed": 0,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_4",
+        "name": "শ্যামল পাল",
+        "fixed": 1000,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_5",
+        "name": "দিসু চন্দ্র নাথ",
+        "fixed": 1000,
+        "manualPaid": 1000,
+        "paid": 1000
+    },
+    {
+        "id": "mb_6",
+        "name": "নিপেন গং",
+        "fixed": 3500,
+        "manualPaid": 3500,
+        "paid": 3500
+    },
+    {
+        "id": "mb_7",
+        "name": "প্রসেনজিৎ কর",
+        "fixed": 2000,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_8",
+        "name": "গৌরা রঞ্জন কর",
+        "fixed": 20000,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_9",
+        "name": "সমর রঞ্জন কর",
+        "fixed": 10000,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_10",
+        "name": "নির্মল কান্তি দে",
+        "fixed": 10000,
+        "manualPaid": 5000,
+        "paid": 5000
+    },
+    {
+        "id": "mb_11",
+        "name": "প্রহল্লাদ দেবনাথ",
+        "fixed": 500,
+        "manualPaid": 500,
+        "paid": 500
+    },
+    {
+        "id": "mb_12",
+        "name": "প্রভাস দেবনাথ",
+        "fixed": 10000,
+        "manualPaid": 10000,
+        "paid": 10000
+    },
+    {
+        "id": "mb_13",
+        "name": "শংকর পাল",
+        "fixed": 2500,
+        "manualPaid": 2500,
+        "paid": 2500
+    },
+    {
+        "id": "mb_14",
+        "name": "উৎপল পাল",
+        "fixed": 12000,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_15",
+        "name": "নরেন্দ্র দেবনাথ",
+        "fixed": 2000,
+        "manualPaid": 2050,
+        "paid": 2050
+    },
+    {
+        "id": "mb_16",
+        "name": "বীরেন্দ্র দেবনাথ",
+        "fixed": 10000,
+        "manualPaid": 10000,
+        "paid": 10000
+    },
+    {
+        "id": "mb_17",
+        "name": "হীরা লাল মোহান্ত",
+        "fixed": 8000,
+        "manualPaid": 0,
+        "paid": 0
+    },
+    {
+        "id": "mb_18",
+        "name": "প্রিতম শর্ম্মা",
+        "fixed": 2000,
+        "manualPaid": 2020,
+        "paid": 2020
+    },
+    {
+        "id": "mb_19",
+        "name": "মহেশ দেবনাথ",
+        "fixed": 2000,
+        "manualPaid": 1500,
+        "paid": 1500
+    },
+    {
+        "id": "mb_20",
+        "name": "মনোরঞ্জন দেবনাথ",
+        "fixed": 10000,
+        "manualPaid": 8000,
+        "paid": 8000
+    },
+    {
+        "id": "mb_21",
+        "name": "মণিলাল শর্ম্মা",
+        "fixed": 2000,
+        "manualPaid": 2000,
+        "paid": 2000
+    },
+    {
+        "id": "mb_22",
+        "name": "নগেন্দ্র দেবনাথ",
+        "fixed": 2000,
+        "manualPaid": 1500,
+        "paid": 1500
+    },
+    {
+        "id": "mb_23",
+        "name": "মিহির লাল মোহান্ত",
+        "fixed": 5000,
+        "manualPaid": 2000,
+        "paid": 2000
+    }
+];
 
   function getTodayISO() {
     const now = new Date();
@@ -363,14 +524,1084 @@
   }
 
   function defaultSampleEntries() {
-    const today = getTodayISO();
     return [
-      { id: 'tx_1', type: 'income', date: today, category: 'inc_member', personName: 'শ্রী সুভাষ চন্দ্র রায় (নমুনা)', amount: 5000 },
-      { id: 'tx_2', type: 'income', date: today, category: 'inc_raygarh', personName: 'শ্রীমতী অঞ্জলি দেবী (নমুনা)', amount: 3500 },
-      { id: 'tx_3', type: 'income', date: today, category: 'inc_other_villages', personName: 'শ্রী রতন দাস (নমুনা)', amount: 4000 },
-      { id: 'tx_4', type: 'expense', date: today, category: 'exp_pandal', expenseType: 'মঞ্চ ও প্যান্ডেল ভাড়া অগ্রিম (নমুনা)', amount: 4200 },
-      { id: 'tx_5', type: 'expense', date: today, category: 'exp_sound', expenseType: 'মাইক ও সাউন্ড বুকিং (নমুনা)', amount: 1800 }
-    ];
+    {
+        "id": "tx_1",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "কানাইঘাট, চতুল",
+        "expenseType": "",
+        "amount": 8023
+    },
+    {
+        "id": "tx_2",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "মিহির রঞ্জন দাস",
+        "expenseType": "",
+        "amount": 2500
+    },
+    {
+        "id": "tx_3",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ধারাবহর,ডামপাল,আমুড়া,ঘোঘারকুল",
+        "expenseType": "",
+        "amount": 2950
+    },
+    {
+        "id": "tx_4",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "জাফলং",
+        "expenseType": "",
+        "amount": 5213
+    },
+    {
+        "id": "tx_5",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "গোলাপগঞ্জ",
+        "expenseType": "",
+        "amount": 7226
+    },
+    {
+        "id": "tx_6",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "রাঙাডহর",
+        "expenseType": "",
+        "amount": 180
+    },
+    {
+        "id": "tx_7",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "লক্ষণাবন্দ,পুরকায়স্থ বাজার",
+        "expenseType": "",
+        "amount": 1470
+    },
+    {
+        "id": "tx_8",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ঝিংগাবাড়ি",
+        "expenseType": "",
+        "amount": 4003
+    },
+    {
+        "id": "tx_9",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ডলিয়া,নালিয়া,বটেশ্বর, মেজরটিলা",
+        "expenseType": "",
+        "amount": 9870
+    },
+    {
+        "id": "tx_10",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "সিলেট, গোটাটিকর ( প্রথম অংশ)",
+        "expenseType": "",
+        "amount": 2943
+    },
+    {
+        "id": "tx_11",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "গোটাটিকর,আাচার্য্যপাড়া,মাছুদিঘীর পাড়",
+        "expenseType": "",
+        "amount": 2668
+    },
+    {
+        "id": "tx_12",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "করেরপাড়া,কালিবাড়ি,ঝালোপাড়া",
+        "expenseType": "",
+        "amount": 3208
+    },
+    {
+        "id": "tx_13",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ভাদেশ্বর(নাথপাড়া),পুর্বভাগ",
+        "expenseType": "",
+        "amount": 2600
+    },
+    {
+        "id": "tx_14",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "পাতন,শেখপুর",
+        "expenseType": "",
+        "amount": 3635
+    },
+    {
+        "id": "tx_15",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ঢাকাদক্ষিণ বাজার",
+        "expenseType": "",
+        "amount": 7200
+    },
+    {
+        "id": "tx_16",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "চৌধুরীবাড়ি,মালিপাড়া",
+        "expenseType": "",
+        "amount": 5100
+    },
+    {
+        "id": "tx_17",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "মিশ্রপাড়া,ভাটেরা",
+        "expenseType": "",
+        "amount": 9850
+    },
+    {
+        "id": "tx_18",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ঘোষগাঁও",
+        "expenseType": "",
+        "amount": 3150
+    },
+    {
+        "id": "tx_19",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "জগন্নাথপুর, বিশ্বনাথ",
+        "expenseType": "",
+        "amount": 9748
+    },
+    {
+        "id": "tx_20",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "রাম্পা,মটকি",
+        "expenseType": "",
+        "amount": 2168
+    },
+    {
+        "id": "tx_21",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "হেতিমগঞ্জ, পালপাড়া",
+        "expenseType": "",
+        "amount": 1325
+    },
+    {
+        "id": "tx_22",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "মুন্সীবাজার,ঈন্দ্রেশ্বর,পানিশাইল",
+        "expenseType": "",
+        "amount": 2925
+    },
+    {
+        "id": "tx_23",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "রেংলা, মংলা বাজার",
+        "expenseType": "",
+        "amount": 3080
+    },
+    {
+        "id": "tx_24",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "তিলপাড়া,ছয়ঘরী,আহমদপুর,ভাটেরা বাজার",
+        "expenseType": "",
+        "amount": 2916
+    },
+    {
+        "id": "tx_25",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "গোবিন্দশ্রী",
+        "expenseType": "",
+        "amount": 1350
+    },
+    {
+        "id": "tx_26",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ব্রাহ্মণবাজার,পালবাজার,চুনঘর",
+        "expenseType": "",
+        "amount": 4117
+    },
+    {
+        "id": "tx_27",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "টেংরা(রাজনগর বাজার)",
+        "expenseType": "",
+        "amount": 2580
+    },
+    {
+        "id": "tx_28",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "কাটাখালেরপাড়, খুলিয়া",
+        "expenseType": "",
+        "amount": 2135
+    },
+    {
+        "id": "tx_29",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "ফেঞ্চুগঞ্জ",
+        "expenseType": "",
+        "amount": 4278
+    },
+    {
+        "id": "tx_30",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "জুড়ি বাজার",
+        "expenseType": "",
+        "amount": 4368
+    },
+    {
+        "id": "tx_31",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "শান্তির বাজার,সুপাটেক,রাংজিওল,কেওটকোনা",
+        "expenseType": "",
+        "amount": 2440
+    },
+    {
+        "id": "tx_32",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "কাদিপুর, আলমপুর",
+        "expenseType": "",
+        "amount": 1660
+    },
+    {
+        "id": "tx_33",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "কাদিপুর",
+        "expenseType": "",
+        "amount": 1660
+    },
+    {
+        "id": "tx_34",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "শানেশ্বর,ফকিরা বাজার, উলুরী",
+        "expenseType": "",
+        "amount": 1900
+    },
+    {
+        "id": "tx_35",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "শাহবাজপুর,ছাতুর পাড়",
+        "expenseType": "",
+        "amount": 3047
+    },
+    {
+        "id": "tx_36",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "কালোঙ্গর বাজার,বাংলাবাজার",
+        "expenseType": "",
+        "amount": 2885
+    },
+    {
+        "id": "tx_37",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "বিয়ানীবাজার",
+        "expenseType": "",
+        "amount": 5185
+    },
+    {
+        "id": "tx_38",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "দক্ষিণভাগ, বড়লেখা, কাঠালতলী বাজার",
+        "expenseType": "",
+        "amount": 3447
+    },
+    {
+        "id": "tx_39",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "বাগির পাড়",
+        "expenseType": "",
+        "amount": 1535
+    },
+    {
+        "id": "tx_40",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "পানিশাও,তালুকদারপাড়া,দাসের বাজার",
+        "expenseType": "",
+        "amount": 3700
+    },
+    {
+        "id": "tx_41",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "বাঘা",
+        "expenseType": "",
+        "amount": 1003
+    },
+    {
+        "id": "tx_42",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "কালীগঞ্জ",
+        "expenseType": "",
+        "amount": 7663
+    },
+    {
+        "id": "tx_43",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "দেউলগ্রাম বাজার",
+        "expenseType": "",
+        "amount": 5018
+    },
+    {
+        "id": "tx_44",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "জকিগঞ্জ, টুকেরবাজার",
+        "expenseType": "",
+        "amount": 2463
+    },
+    {
+        "id": "tx_45",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other_villages",
+        "personName": "লক্ষ্মীরবাজার, বড়ছালিয়া, কাদিপুর (সাগর : চাল বকেয়া ৩০কেজি)",
+        "expenseType": "",
+        "amount": 3559
+    },
+    {
+        "id": "tx_46",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "কাজল কান্তি দাস",
+        "expenseType": "",
+        "amount": 10000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_47",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "ঝলক পাল",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_48",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "অসিত শর্মা",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_49",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "শ্যামল পাল",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_50",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "দিসু চন্দ্র নাথ",
+        "expenseType": "",
+        "amount": 1000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_51",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "নিপেন গং",
+        "expenseType": "",
+        "amount": 7000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_52",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "প্রসেনজিৎ কর",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_53",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "গৌরা রঞ্জন কর",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_54",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "সমর রঞ্জন কর",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_55",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "নির্মল কান্তি দে",
+        "expenseType": "",
+        "amount": 5000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_56",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "প্রহল্লাদ দেবনাথ",
+        "expenseType": "",
+        "amount": 500,
+        "seededMember": true
+    },
+    {
+        "id": "tx_57",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "প্রভাস দেবনাথ",
+        "expenseType": "",
+        "amount": 10000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_58",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "শংকর পাল",
+        "expenseType": "",
+        "amount": 2500,
+        "seededMember": true
+    },
+    {
+        "id": "tx_59",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "উৎপল পাল",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_60",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "নরেন্দ্র দেবনাথ",
+        "expenseType": "",
+        "amount": 2050,
+        "seededMember": true
+    },
+    {
+        "id": "tx_61",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "বীরেন্দ্র দেবনাথ",
+        "expenseType": "",
+        "amount": 10000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_62",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "হীরা লাল মোহান্ত",
+        "expenseType": "",
+        "amount": 1,
+        "seededMember": true
+    },
+    {
+        "id": "tx_63",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "প্রিতম শর্ম্মা",
+        "expenseType": "",
+        "amount": 2020,
+        "seededMember": true
+    },
+    {
+        "id": "tx_64",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "মহেশ দেবনাথ",
+        "expenseType": "",
+        "amount": 1500,
+        "seededMember": true
+    },
+    {
+        "id": "tx_65",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "মনোরঞ্জন দেবনাথ",
+        "expenseType": "",
+        "amount": 8000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_66",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "মণিলাল শর্ম্মা",
+        "expenseType": "",
+        "amount": 2000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_67",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "নগেন্দ্র দেবনাথ",
+        "expenseType": "",
+        "amount": 1500,
+        "seededMember": true
+    },
+    {
+        "id": "tx_68",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_member",
+        "personName": "মিহির লাল মোহান্ত",
+        "expenseType": "",
+        "amount": 2000,
+        "seededMember": true
+    },
+    {
+        "id": "tx_69",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "শুভ দেব নাথ, ভাদেশ্বর",
+        "expenseType": "",
+        "amount": 5000
+    },
+    {
+        "id": "tx_70",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "মণিলাল শীল",
+        "expenseType": "",
+        "amount": 1000
+    },
+    {
+        "id": "tx_71",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "নমিতা পাল (তন্ময় পিসি)",
+        "expenseType": "",
+        "amount": 500
+    },
+    {
+        "id": "tx_72",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "গীতা রানি নাথ (বড়লেখা)",
+        "expenseType": "",
+        "amount": 1000
+    },
+    {
+        "id": "tx_73",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "সেবক তালুকদার",
+        "expenseType": "",
+        "amount": 2000
+    },
+    {
+        "id": "tx_74",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "বীরেন্দ্র নাথ (পিযুষ শ্বশুর, গোয়ালা বাজার)",
+        "expenseType": "",
+        "amount": 500
+    },
+    {
+        "id": "tx_75",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "অমল নাথ (ভাদেশ্বর)",
+        "expenseType": "",
+        "amount": 500
+    },
+    {
+        "id": "tx_76",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "বিপ্লব নাথ (ভাদেশ্বর)",
+        "expenseType": "",
+        "amount": 200
+    },
+    {
+        "id": "tx_77",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "অজিত নাথ (ভাদেশ্বর)",
+        "expenseType": "",
+        "amount": 100
+    },
+    {
+        "id": "tx_78",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "সুজিত নাথ (ভাদেশ্বর)",
+        "expenseType": "",
+        "amount": 100
+    },
+    {
+        "id": "tx_79",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "দিলীপ  নাথ (ভাদেশ্বর)",
+        "expenseType": "",
+        "amount": 100
+    },
+    {
+        "id": "tx_80",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "কৃপেন্দ্র দেবনাথ (ভাদেশ্বর)",
+        "expenseType": "",
+        "amount": 5000
+    },
+    {
+        "id": "tx_81",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "অসিত দেবনাথ (আমেরিকা)",
+        "expenseType": "",
+        "amount": 6300
+    },
+    {
+        "id": "tx_82",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "সজল মালাকার",
+        "expenseType": "",
+        "amount": 500
+    },
+    {
+        "id": "tx_83",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "বিদ্যুৎ দেব (মিশ্রপাড়া)",
+        "expenseType": "",
+        "amount": 1000
+    },
+    {
+        "id": "tx_84",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "নির্মল দেব",
+        "expenseType": "",
+        "amount": 5200
+    },
+    {
+        "id": "tx_85",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "রতন দেবনাথ (নোয়ারাই,ছাতক)",
+        "expenseType": "",
+        "amount": 1005
+    },
+    {
+        "id": "tx_86",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_wellwisher",
+        "personName": "নিপেনদার জেটালি (সিলেট)",
+        "expenseType": "",
+        "amount": 100
+    },
+    {
+        "id": "tx_87",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "রিমন শীল",
+        "expenseType": "",
+        "amount": 500
+    },
+    {
+        "id": "tx_88",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "প্রাণেশ দেব",
+        "expenseType": "",
+        "amount": 5000
+    },
+    {
+        "id": "tx_89",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "চন্দন দেব",
+        "expenseType": "",
+        "amount": 5000
+    },
+    {
+        "id": "tx_90",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_raygarh",
+        "personName": "গণেশ দেব",
+        "expenseType": "",
+        "amount": 2000
+    },
+    {
+        "id": "tx_91",
+        "type": "income",
+        "date": "2026-12-14",
+        "category": "inc_other",
+        "personName": "ঝন্টু",
+        "expenseType": "",
+        "amount": 2740
+    },
+    {
+        "id": "tx_92",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_prasad",
+        "personName": "",
+        "expenseType": "উৎপল পাল",
+        "amount": 50000
+    },
+    {
+        "id": "tx_93",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_pandal",
+        "personName": "",
+        "expenseType": "জামাল ভাই (দ্বিতীয়বার)",
+        "amount": 30000
+    },
+    {
+        "id": "tx_94",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_pandal",
+        "personName": "",
+        "expenseType": "মন্দির সাজসজ্জা বয়না (প্রভাস)",
+        "amount": 5000
+    },
+    {
+        "id": "tx_95",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_pandal",
+        "personName": "",
+        "expenseType": "জামাল ভাই",
+        "amount": 10000
+    },
+    {
+        "id": "tx_96",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_print",
+        "personName": "",
+        "expenseType": "লিটন দেবনাথ(তৃতীয়বার)",
+        "amount": 2850
+    },
+    {
+        "id": "tx_97",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_print",
+        "personName": "",
+        "expenseType": "লিটন দেবনাথ(দ্বিতীয়বার)",
+        "amount": 2500
+    },
+    {
+        "id": "tx_98",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_print",
+        "personName": "",
+        "expenseType": "লিটন দেবনাথ (প্রথমবার)",
+        "amount": 13000
+    },
+    {
+        "id": "tx_99",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_print",
+        "personName": "",
+        "expenseType": "পোস্টার সংশোধন ভাড়া (উৎস)",
+        "amount": 500
+    },
+    {
+        "id": "tx_100",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "নাস্তা বাবদ (তৃতীয়বার)",
+        "amount": 350
+    },
+    {
+        "id": "tx_101",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "স্যানিটারী পার্টস বাবদ",
+        "amount": 685
+    },
+    {
+        "id": "tx_102",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "পাইপ ফিটার",
+        "amount": 1000
+    },
+    {
+        "id": "tx_103",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "নাস্তা বাবদ",
+        "amount": 100
+    },
+    {
+        "id": "tx_104",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "(শিপু) ঋণ",
+        "amount": 1000
+    },
+    {
+        "id": "tx_105",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "লাকড়ি বাবদ শিপু(দ্বিতীয়বার)",
+        "amount": 1500
+    },
+    {
+        "id": "tx_106",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "লাকড়ি বাবদ শিপু (প্রথমবার)",
+        "amount": 2200
+    },
+    {
+        "id": "tx_107",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "মুসলমান অতিথি আপ্যায়ন বাবদ",
+        "amount": 510
+    },
+    {
+        "id": "tx_108",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "মুসলমান অতিথি আপ্যায়ন বাবদ",
+        "amount": 3400
+    },
+    {
+        "id": "tx_109",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "খাম বাবদ",
+        "amount": 40
+    },
+    {
+        "id": "tx_110",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "নাস্তা বাবদ (প্রথমবার)",
+        "amount": 300
+    },
+    {
+        "id": "tx_111",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "ভ্যান ভাড়া ( মিশ্রপাড়া হতে টিন, ডাক্তার বাড়ি হতে মালামাল আনা)",
+        "amount": 700
+    },
+    {
+        "id": "tx_112",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "রাবার ব্যান্ড",
+        "amount": 20
+    },
+    {
+        "id": "tx_113",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "বরই গাছের গুড়ি উঠানো ও কাটানো",
+        "amount": 2000
+    },
+    {
+        "id": "tx_114",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_other",
+        "personName": "",
+        "expenseType": "রেজিস্টার খাতা",
+        "amount": 150
+    },
+    {
+        "id": "tx_115",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_kirtan",
+        "personName": "",
+        "expenseType": "কীর্তনীয়া বয়না বাবদ (প্রভাস)",
+        "amount": 12200
+    },
+    {
+        "id": "tx_116",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "exp_sound",
+        "personName": "",
+        "expenseType": "শিপু",
+        "amount": 2500
+    },
+    {
+        "id": "tx_117",
+        "type": "expense",
+        "date": "2026-12-14",
+        "category": "বৈষ্ণব বাবদ",
+        "personName": "",
+        "expenseType": "বয়না (শিপু) হাতে ১০০টাকা",
+        "amount": 400
+    }
+];
   }
 
   function readStorage(key, fallback) {
@@ -396,7 +1627,7 @@
   const savedEntries = readStorage(STORAGE_KEY, null);
   const defaultCounter = DENOMS.reduce((acc, d) => { acc[d] = 0; return acc; }, {});
   const savedCounter = readStorage(COUNTER_KEY, null);
-  const savedExtras = readStorage(EXTRAS_KEY, { budgetLimit: 0, prevIncome: 0, prevExpense: 0, contracts: [] });
+  const savedExtras = readStorage(EXTRAS_KEY, { budgetLimit: 400000, prevIncome: 0, prevExpense: 0, contracts: [] });
 
   const state = {
     lang: savedPrefs.lang === 'en' ? 'en' : 'bn',
@@ -426,13 +1657,35 @@
       bankOpening: Number(savedExtras.bankOpening) || 0,
       emergencyFunds: Array.isArray(savedExtras.emergencyFunds) ? savedExtras.emergencyFunds : [],
       expenseDues: Array.isArray(savedExtras.expenseDues) ? savedExtras.expenseDues : [],
-      inKindDonations: Array.isArray(savedExtras.inKindDonations) ? savedExtras.inKindDonations : []
+      inKindDonations: Array.isArray(savedExtras.inKindDonations) ? savedExtras.inKindDonations : [],
+      sanghaName: typeof savedExtras.sanghaName === 'string' ? savedExtras.sanghaName : '',
+      eventTitle: typeof savedExtras.eventTitle === 'string' ? savedExtras.eventTitle : '',
+      cashierName: typeof savedExtras.cashierName === 'string' ? savedExtras.cashierName : '',
+      cashierPhone: typeof savedExtras.cashierPhone === 'string' ? savedExtras.cashierPhone : '',
+      asstCashierName: typeof savedExtras.asstCashierName === 'string' ? savedExtras.asstCashierName : '',
+      asstCashierPhone: typeof savedExtras.asstCashierPhone === 'string' ? savedExtras.asstCashierPhone : ''
     },
     deferredPrompt: null
   };
 
-  if (!Array.isArray(savedEntries)) {
+  const isLegacySampleOnly = Array.isArray(savedEntries) && savedEntries.length <= 5 &&
+    savedEntries.every((e) => /^tx_[1-5]$/.test(String(e.id || '')) && String(e.personName || e.expenseType || '').includes('নমুনা'));
+  if (!Array.isArray(savedEntries) || isLegacySampleOnly) {
+    state.entries = defaultSampleEntries();
+    state.extras.memberDues = DEFAULT_MEMBERS_2026.map((m) => ({ ...m }));
+    if (!state.extras.budgetLimit) state.extras.budgetLimit = 400000;
     writeStorage(STORAGE_KEY, state.entries);
+    writeStorage(EXTRAS_KEY, state.extras);
+  } else if (Array.isArray(savedEntries)) {
+    const wwSet = new Set(['শুভ দেব নাথ, ভাদেশ্বর', 'গীতা রানি নাথ (বড়লেখা)', 'বীরেন্দ্র নাথ (পিযুষ শ্বশুর, গোয়ালা বাজার)', 'অমল নাথ (ভাদেশ্বর)', 'বিপ্লব নাথ (ভাদেশ্বর)', 'অজিত নাথ (ভাদেশ্বর)', 'সুজিত নাথ (ভাদেশ্বর)', 'দিলীপ  নাথ (ভাদেশ্বর)', 'কৃপেন্দ্র দেবনাথ (ভাদেশ্বর)', 'অসিত দেবনাথ (আমেরিকা)', 'বিদ্যুৎ দেব (মিশ্রপাড়া)', 'রতন দেবনাথ (নোয়ারাই,ছাতক)', 'নিপেনদার জেটালি (সিলেট)']);
+    let migrated = false;
+    state.entries.forEach((e) => {
+      if (e.type === 'income' && e.category === 'inc_raygarh' && wwSet.has((e.personName || '').trim())) {
+        e.category = 'inc_wellwisher';
+        migrated = true;
+      }
+    });
+    if (migrated) writeStorage(STORAGE_KEY, state.entries);
   }
 
   function toDigits(str) {
@@ -473,10 +1726,82 @@
     return `${dayName}, ${formatDateDisplay(getTodayISO())}`;
   }
 
+  function getSanghaName() {
+    const custom = (state.extras.sanghaName || '').trim();
+    if (custom) return custom;
+    return state.lang === 'en' ? 'Raygarh Sanatani Sangha' : 'রায়গড় সনাতনী সংঘ';
+  }
+
+  function getEventTitle() {
+    const custom = (state.extras.eventTitle || '').trim();
+    if (custom) return custom;
+    return state.lang === 'en' ? 'Kirtan 2026 Accounts' : 'কীর্তন ২০২৬ আয়-ব্যয় হিসাব';
+  }
+
+  function isMemberPronamiCategory(cat) {
+    if (!cat) return false;
+    const s = String(cat).trim();
+    return s === 'inc_member' || s === 'inc_chanda' ||
+      s === CATEGORIES.income[0].bn || s === CATEGORIES.income[0].en ||
+      s.includes('সদস্যদের প্রণামী') || s.includes("Members' Pronami");
+  }
+
+  function syncMemberDuesFromLedger() {
+    if (!Array.isArray(state.extras.memberDues)) state.extras.memberDues = [];
+    const paidMap = new Map();
+    state.entries.forEach((e) => {
+      if (e.type !== 'income' || e.seededMember || !isMemberPronamiCategory(e.category)) return;
+      const rawName = (e.personName || e.party || '').trim();
+      if (!rawName) return;
+      const key = rawName.toLowerCase();
+      const amt = Math.max(0, Number(e.amount) || 0);
+      const prev = paidMap.get(key);
+      if (prev) {
+        prev.totalPaid += amt;
+        prev.count += 1;
+      } else {
+        paidMap.set(key, { displayName: rawName, totalPaid: amt, count: 1 });
+      }
+    });
+
+    const matched = new Set();
+    state.extras.memberDues.forEach((m) => {
+      if (m.manualPaid === undefined) {
+        m.manualPaid = Math.max(0, Number(m.paid) || 0);
+      }
+      const key = (m.name || '').trim().toLowerCase();
+      const info = paidMap.get(key);
+      const ledgerPaid = info ? info.totalPaid : 0;
+      m.ledgerPaid = ledgerPaid;
+      m.ledgerCount = info ? info.count : 0;
+      m.paid = Math.max(0, Number(m.manualPaid) || 0) + ledgerPaid;
+      if (info) matched.add(key);
+    });
+
+    paidMap.forEach((info, key) => {
+      if (!matched.has(key)) {
+        state.extras.memberDues.push({
+          id: 'mb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          name: info.displayName,
+          fixed: 0,
+          manualPaid: 0,
+          paid: info.totalPaid,
+          ledgerPaid: info.totalPaid,
+          ledgerCount: info.count
+        });
+      }
+    });
+  }
+
   function getCategoryLabel(type, catId) {
     const list = CATEGORIES[type] || [];
     const found = list.find((c) => c.id === catId);
-    if (found) return state.lang === 'bn' ? found.bn : found.en;
+    if (found) {
+      if (found.id === 'inc_member') {
+        return state.lang === 'bn' ? `${getSanghaName()}ের সদস্যদের প্রণামী` : `${getSanghaName()} Members' Pronami`;
+      }
+      return state.lang === 'bn' ? found.bn : found.en;
+    }
     if (catId === 'inc_chanda') {
       return state.lang === 'bn' ? 'রায়গড় সনাতনী সংঘের সদস্যদের প্রণামী' : "Raygarh Sangha Members' Pronami";
     }
@@ -485,7 +1810,10 @@
 
   function getEntryDetailText(item) {
     if (item.type === 'income') {
-      return item.personName || item.party || getCategoryLabel('income', item.category);
+      const base = item.personName || item.party || getCategoryLabel('income', item.category);
+      const vil = (item.villageName || '').trim();
+      if (vil && !base.includes(vil)) return `${base} (${vil})`;
+      return base;
     }
     return item.expenseType || item.party || getCategoryLabel('expense', item.category);
   }
@@ -515,7 +1843,10 @@
   function applyLanguage() {
     const t = I18N[state.lang];
     document.documentElement.lang = state.lang;
-    document.getElementById('headerTitle').textContent = t.appTitle;
+    const fullTitle = `${getSanghaName()} — ${getEventTitle()}`;
+    const repTitleEl = document.querySelector('[data-i18n="reportTitle"]');
+    document.getElementById('headerTitle').textContent = fullTitle;
+    document.title = fullTitle;
     document.getElementById('offlineStatusText').textContent = t.offlineReady;
     document.getElementById('langBnBtn').classList.toggle('active', state.lang === 'bn');
     document.getElementById('langEnBtn').classList.toggle('active', state.lang === 'en');
@@ -525,12 +1856,17 @@
       if (t[key]) el.textContent = t[key];
     });
 
+    if (repTitleEl && (state.extras.eventTitle || '').trim()) {
+      repTitleEl.textContent = `${getEventTitle()} — ${state.lang === 'en' ? 'Financial Report' : 'চূড়ান্ত আর্থিক প্রতিবেদন'}`;
+    }
     const searchInput = document.getElementById('ledgerSearch');
     if (searchInput) searchInput.placeholder = t.searchPlaceholder;
     const catInput = document.getElementById('entryCategorySelect');
     if (catInput) catInput.placeholder = t.categorySelectPlaceholder;
     const personInput = document.getElementById('entryPersonName');
     if (personInput) personInput.placeholder = t.personPlaceholder;
+    const vilInput = document.getElementById('entryVillageName');
+    if (vilInput) vilInput.placeholder = t.villagePlaceholder;
     const expTypeInput = document.getElementById('entryExpenseType');
     if (expTypeInput) expTypeInput.placeholder = t.expenseTypePlaceholder;
 
@@ -683,6 +2019,26 @@
       recentContainer.innerHTML = `<div class="empty-state">${escapeHtml(t.noEntries)}</div>`;
     } else {
       recentContainer.innerHTML = recent.map(renderTxItem).join('');
+    }
+
+    const cTxtEl = document.getElementById('homeCashierText');
+    if (cTxtEl) {
+      const cName = (state.extras.cashierName || '').trim();
+      const cPhone = (state.extras.cashierPhone || '').trim();
+      const aName = (state.extras.asstCashierName || '').trim();
+      const aPhone = (state.extras.asstCashierPhone || '').trim();
+      const parts = [];
+      if (cName) {
+        parts.push(`${state.lang === 'en' ? 'Cashier' : 'ক্যাশিয়ার'}: ${cName}${cPhone ? ' (' + cPhone + ')' : ''}`);
+      }
+      if (aName) {
+        parts.push(`${state.lang === 'en' ? 'Asst. Cashier' : 'সহকারী ক্যাশিয়ার'}: ${aName}${aPhone ? ' (' + aPhone + ')' : ''}`);
+      }
+      cTxtEl.textContent = parts.length
+        ? `👤 ${parts.join('  •  ')} ✏️`
+        : (state.lang === 'en'
+          ? '👤 Add Cashier & Assistant Cashier details ✏️'
+          : '👤 ক্যাশিয়ার ও সহকারী ক্যাশিয়ারের পরিচিতি যোগ করুন ✏️');
     }
   }
 
@@ -1007,7 +2363,7 @@
     const counterDiff = cb.grandTotal - cashBal;
 
     const sections = [
-      `*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*`,
+      `*${getSanghaName()} — ${getEventTitle()}*`,
       `*খাতভিত্তিক আয়, ব্যয় ও বকেয়ার সম্পূর্ণ প্রতিবেদন*`,
       `📅 ${scopeLabel}`,
       `──────────────────`,
@@ -1071,6 +2427,17 @@
       sections.push(`🧮 *টাকা গণনার বিবরণ (মোট: ${formatMoney(cb.grandTotal)})*`);
       sections.push(...[...cb.noteItems, ...cb.coinItems].map((x) => `   • ${x.label} × ${toDigits(x.count)} = ${formatMoney(x.sub)}`));
       sections.push(`📊 *হাতে স্থিতির পার্থক্য:* ${counterDiff === 0 ? 'মিলেছে (৳০)' : (counterDiff > 0 ? '+' : '−') + formatMoney(Math.abs(counterDiff))}`);
+    }
+
+    const cName = (state.extras.cashierName || '').trim();
+    const cPhone = (state.extras.cashierPhone || '').trim();
+    const aName = (state.extras.asstCashierName || '').trim();
+    const aPhone = (state.extras.asstCashierPhone || '').trim();
+    if (cName || aName) {
+      sections.push(`──────────────────`);
+      sections.push(`✍️ *হিসাব পরিচালনায়:*`);
+      if (cName) sections.push(`   • *ক্যাশিয়ার:* ${cName}${cPhone ? ' (' + cPhone + ')' : ''}`);
+      if (aName) sections.push(`   • *সহকারী ক্যাশিয়ার:* ${aName}${aPhone ? ' (' + aPhone + ')' : ''}`);
     }
 
     return sections.join('\n');
@@ -1158,6 +2525,7 @@
   }
 
   function renderMemberDues() {
+    syncMemberDuesFromLedger();
     updateMemberDueTotals();
     const allBtn = document.getElementById('memberFilterAll');
     const dueBtn = document.getElementById('memberFilterDue');
@@ -1200,7 +2568,7 @@
       return `
         <div class="member-due-item" data-member-id="${escapeHtml(m.id)}">
           <div class="member-due-head">
-            <span class="member-due-name">${toDigits(idx + 1)}. ${escapeHtml(m.name)}</span>
+            <span class="member-due-name">${toDigits(idx + 1)}. ${escapeHtml(m.name)}${m.ledgerCount > 0 ? `<span class="member-ledger-hint">${toDigits(m.ledgerCount)} কিস্তি: ${escapeHtml(formatMoney(m.ledgerPaid))}</span>` : ''}</span>
             <button type="button" class="mini-btn danger" data-del-member="${escapeHtml(m.id)}">${escapeHtml(t.deleteBtn)}</button>
           </div>
           <div class="member-inputs-grid">
@@ -1689,6 +3057,7 @@
   }
 
   function renderAll() {
+    syncMemberDuesFromLedger();
     populateFilterCategories();
     renderHome();
     renderLedger();
@@ -1742,6 +3111,12 @@
       (state.extras.memberDues || []).forEach((m) => { if (m.name) nameSet.add(m.name); });
       state.entries.forEach((e) => { if (e.type === 'income' && e.personName) nameSet.add(e.personName); });
       mDl.innerHTML = Array.from(nameSet).map((n) => `<option value="${escapeHtml(n)}">`).join('');
+    }
+    const vDl = document.getElementById('villageNamesDatalist');
+    if (vDl) {
+      const vSet = new Set(['রায়গড়', 'ভাদেশ্বর', 'মিশ্রপাড়া', 'বড়লেখা', 'সিলেট', 'গোলাপগঞ্জ', 'গোয়ালার বাজার', 'ছাতক']);
+      state.entries.forEach((e) => { if (e.villageName) vSet.add(e.villageName); });
+      vDl.innerHTML = Array.from(vSet).map((v) => `<option value="${escapeHtml(v)}">`).join('');
     }
     const eDl = document.getElementById('expenseItemsDatalist');
     if (eDl) {
@@ -1851,6 +3226,7 @@
       document.getElementById('entryModalTitle').textContent = t.modalEditTitle;
       document.getElementById('entryDate').value = existing.date;
       document.getElementById('entryPersonName').value = existing.personName || existing.party || '';
+      const vilEl = document.getElementById('entryVillageName'); if (vilEl) vilEl.value = existing.villageName || '';
       document.getElementById('entryExpenseType').value = existing.expenseType || existing.party || '';
       document.getElementById('entryAmount').value = existing.amount;
       updateModalFieldsForType(existing.type, existing.category);
@@ -1859,6 +3235,7 @@
       document.getElementById('entryModalTitle').textContent = t.modalAddTitle;
       document.getElementById('entryDate').value = getTodayISO();
       document.getElementById('entryPersonName').value = '';
+      const vilEl = document.getElementById('entryVillageName'); if (vilEl) vilEl.value = '';
       document.getElementById('entryExpenseType').value = '';
       document.getElementById('entryAmount').value = '';
       const ikDonor = document.getElementById('modalInKindDonor');
@@ -2022,6 +3399,7 @@
       }
       const category = document.getElementById('entryCategorySelect').value.trim();
       const personName = document.getElementById('entryPersonName').value.trim();
+      const villageName = (document.getElementById('entryVillageName')?.value || '').trim();
       const expenseType = document.getElementById('entryExpenseType').value.trim();
       const amount = Number(document.getElementById('entryAmount').value);
 
@@ -2039,6 +3417,7 @@
         date,
         category,
         personName: state.formType === 'income' ? personName : '',
+        villageName: state.formType === 'income' ? villageName : '',
         expenseType: state.formType === 'expense' ? expenseType : '',
         amount
       };
@@ -2096,6 +3475,46 @@
           showToast(I18N[state.lang].toastDeleted);
         });
       }
+    });
+
+    const openSanghaModal = () => {
+      const inp = document.getElementById('sanghaNameInput');
+      const evtInp = document.getElementById('eventTitleInput');
+      const cNameInp = document.getElementById('cashierNameInput');
+      const cPhoneInp = document.getElementById('cashierPhoneInput');
+      const aNameInp = document.getElementById('asstCashierNameInput');
+      const aPhoneInp = document.getElementById('asstCashierPhoneInput');
+      if (inp) inp.value = getSanghaName();
+      if (evtInp) evtInp.value = getEventTitle();
+      if (cNameInp) cNameInp.value = state.extras.cashierName || '';
+      if (cPhoneInp) cPhoneInp.value = state.extras.cashierPhone || '';
+      if (aNameInp) aNameInp.value = state.extras.asstCashierName || '';
+      if (aPhoneInp) aPhoneInp.value = state.extras.asstCashierPhone || '';
+      document.getElementById('sanghaNameModal').classList.add('open');
+    };
+    const closeSanghaModal = () => {
+      document.getElementById('sanghaNameModal').classList.remove('open');
+    };
+    document.getElementById('editSanghaNameBtn').addEventListener('click', openSanghaModal);
+    document.getElementById('homeCashierBtn').addEventListener('click', openSanghaModal);
+    document.getElementById('closeSanghaModalBtn').addEventListener('click', closeSanghaModal);
+    document.getElementById('cancelSanghaModalBtn').addEventListener('click', closeSanghaModal);
+    document.getElementById('sanghaNameModal').addEventListener('click', (e) => {
+      if (e.target.id === 'sanghaNameModal') closeSanghaModal();
+    });
+    document.getElementById('saveSanghaModalBtn').addEventListener('click', () => {
+      const val = document.getElementById('sanghaNameInput').value.trim();
+      const evtVal = (document.getElementById('eventTitleInput')?.value || '').trim();
+      state.extras.sanghaName = val;
+      state.extras.eventTitle = evtVal;
+      state.extras.cashierName = (document.getElementById('cashierNameInput')?.value || '').trim();
+      state.extras.cashierPhone = (document.getElementById('cashierPhoneInput')?.value || '').trim();
+      state.extras.asstCashierName = (document.getElementById('asstCashierNameInput')?.value || '').trim();
+      state.extras.asstCashierPhone = (document.getElementById('asstCashierPhoneInput')?.value || '').trim();
+      writeStorage(EXTRAS_KEY, state.extras);
+      closeSanghaModal();
+      applyLanguage();
+      showToast(I18N[state.lang].toastSanghaSaved);
     });
 
     document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
@@ -2187,7 +3606,8 @@
         showToast(I18N[state.lang].toastInvalidIncome);
         return;
       }
-      state.extras.memberDues.push({ id: 'mb_' + Date.now(), name, fixed, paid });
+      state.extras.memberDues.push({ id: 'mb_' + Date.now(), name, fixed, manualPaid: paid, paid });
+      syncMemberDuesFromLedger();
       writeStorage(EXTRAS_KEY, state.extras);
       document.getElementById('newMemberNameInput').value = '';
       document.getElementById('newMemberFixedInput').value = '';
@@ -2214,7 +3634,13 @@
       const val = Math.max(0, Number(inp.value) || 0);
       const member = state.extras.memberDues.find((m) => m.id === mid);
       if (!member) return;
-      member[field] = val;
+      if (field === 'paid') {
+        const ledgerPaid = Math.max(0, Number(member.ledgerPaid) || 0);
+        member.manualPaid = Math.max(0, val - ledgerPaid);
+        member.paid = val;
+      } else {
+        member[field] = val;
+      }
       writeStorage(EXTRAS_KEY, state.extras);
       updateMemberDueTotals();
       const badge = document.querySelector(`[data-member-badge="${mid}"]`);
@@ -2246,7 +3672,7 @@
 
     document.getElementById('copyMemberDueWaBtn').addEventListener('click', async () => {
       let totalFixed = 0, totalPaid = 0, totalDue = 0;
-      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*সদস্যদের নির্ধারিত প্রণামী ও বকেয়া তালিকা*', '──────────────────'];
+      const lines = [`*${getSanghaName()} — ${getEventTitle()}*`, '*সদস্যদের নির্ধারিত প্রণামী ও বকেয়া তালিকা*', '──────────────────'];
       state.extras.memberDues.forEach((m, i) => {
         const fx = Math.max(0, Number(m.fixed) || 0);
         const pd = Math.max(0, Number(m.paid) || 0);
@@ -2343,7 +3769,7 @@
 
     document.getElementById('copyPurchaseWaBtn').addEventListener('click', async () => {
       let totalFixed = 0, totalPaid = 0, totalDue = 0;
-      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*পূজা ও ভোগের মালামাল ক্রয় (নির্ধারিত ও বকেয়া)*', '──────────────────'];
+      const lines = [`*${getSanghaName()} — ${getEventTitle()}*`, '*পূজা ও ভোগের মালামাল ক্রয় (নির্ধারিত ও বকেয়া)*', '──────────────────'];
       (state.extras.purchases || []).forEach((p, i) => {
         const fx = Math.max(0, Number(p.fixed) || 0);
         const pd = Math.max(0, Number(p.paid) || 0);
@@ -2488,7 +3914,7 @@
 
     document.getElementById('copyExpDueWaBtn').addEventListener('click', async () => {
       let total = 0;
-      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*ব্যয়ের খাতভিত্তিক বকেয়া তালিকা*', '──────────────────'];
+      const lines = [`*${getSanghaName()} — ${getEventTitle()}*`, '*ব্যয়ের খাতভিত্তিক বকেয়া তালিকা*', '──────────────────'];
       (state.extras.expenseDues || []).forEach((d, i) => {
         const amt = Math.max(0, Number(d.amount) || 0);
         total += amt;
@@ -2552,7 +3978,7 @@
 
     document.getElementById('copyInKindWaBtn').addEventListener('click', async () => {
       const list = state.extras.inKindDonations || [];
-      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)*', '──────────────────'];
+      const lines = [`*${getSanghaName()} — ${getEventTitle()}*`, '*পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)*', '──────────────────'];
       if (!list.length) {
         lines.push('• কোনো পণ্য দানের হিসাব নেই।');
       } else {
@@ -2570,7 +3996,7 @@
 
     document.getElementById('copyBankWaBtn').addEventListener('click', async () => {
       let totalDep = 0, totalWdr = 0;
-      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*ব্যাংক হিসাবের বিবরণ (জমা ও উত্তোলন)*', '──────────────────'];
+      const lines = [`*${getSanghaName()} — ${getEventTitle()}*`, '*ব্যাংক হিসাবের বিবরণ (জমা ও উত্তোলন)*', '──────────────────'];
       (state.extras.bankTxs || []).forEach((b, i) => {
         const amt = Math.max(0, Number(b.amount) || 0);
         if (b.type === 'deposit') totalDep += amt; else totalWdr += amt;
@@ -2751,7 +4177,7 @@
 
       return `
         <div style="text-align:center;border-bottom:2px solid #047857;padding-bottom:10px;margin-bottom:14px;">
-          <h1 style="margin:0;font-size:20px;color:#064e3b;">রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬</h1>
+          <h1 style="margin:0;font-size:20px;color:#064e3b;">${escapeHtml(getSanghaName())} — ${escapeHtml(getEventTitle())}</h1>
           <div style="font-size:13px;color:#475569;margin-top:4px;">চূড়ান্ত আর্থিক ও বকেয়া প্রতিবেদন • ${escapeHtml(formatTodayBanner())}</div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;font-size:13px;">
@@ -2771,12 +4197,31 @@
         ${bankSection}
         ${budgetEfSection}
         ${counterSection}
+        ${(() => {
+          const cName = (state.extras.cashierName || '').trim();
+          const cPhone = (state.extras.cashierPhone || '').trim();
+          const aName = (state.extras.asstCashierName || '').trim();
+          const aPhone = (state.extras.asstCashierPhone || '').trim();
+          if (!cName && !aName) return '';
+          return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;padding-top:14px;border-top:1px dashed #cbd5e1;font-size:12px;">
+            <div style="text-align:center;">
+              <div style="font-weight:800;color:#064e3b;">ক্যাশিয়ার</div>
+              <div style="margin-top:4px;font-weight:700;">${escapeHtml(cName || '—')}</div>
+              ${cPhone ? `<div style="color:#475569;">📞 ${escapeHtml(cPhone)}</div>` : ''}
+            </div>
+            <div style="text-align:center;">
+              <div style="font-weight:800;color:#064e3b;">সহকারী ক্যাশিয়ার</div>
+              <div style="margin-top:4px;font-weight:700;">${escapeHtml(aName || '—')}</div>
+              ${aPhone ? `<div style="color:#475569;">📞 ${escapeHtml(aPhone)}</div>` : ''}
+            </div>
+          </div>`;
+        })()}
       `;
     }
 
     function buildFullStandaloneReportDoc() {
       const inner = buildPrintableReportInnerHtml();
-      return `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬ প্রতিবেদন</title><style>body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;max-width:820px;margin:0 auto;padding:18px;color:#111827;background:#fff;}td{padding:4px 8px;border-bottom:1px solid #e2e8f0;}.no-print{text-align:center;margin-bottom:14px;}.btn{background:#047857;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}@media print{.no-print{display:none!important;}}</style></head><body><div class="no-print"><button class="btn" onclick="window.print()">🖨️ PDF সেভ / প্রিন্ট করুন</button></div>${inner}</body></html>`;
+      return `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(getSanghaName())} — ${escapeHtml(getEventTitle())}</title><style>body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;max-width:820px;margin:0 auto;padding:18px;color:#111827;background:#fff;}td{padding:4px 8px;border-bottom:1px solid #e2e8f0;}.no-print{text-align:center;margin-bottom:14px;}.btn{background:#047857;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}@media print{.no-print{display:none!important;}}</style></head><body><div class="no-print"><button class="btn" onclick="window.print()">🖨️ PDF সেভ / প্রিন্ট করুন</button></div>${inner}</body></html>`;
     }
 
     document.getElementById('pdfReportBtn').addEventListener('click', () => {

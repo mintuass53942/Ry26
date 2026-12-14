@@ -23,7 +23,10 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1 id="headerTitle" class="brand-title">রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬ আয়-ব্যয় হিসাব</h1>
+          <div class="brand-title-row">
+            <h1 id="headerTitle" class="brand-title">রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬ আয়-ব্যয় হিসাব</h1>
+            <button type="button" id="editSanghaNameBtn" class="edit-sangha-btn" title="সংঘের নাম পরিবর্তন করুন" aria-label="সংঘের নাম পরিবর্তন করুন">✏️</button>
+          </div>
           <div class="brand-sub">
             <span class="offline-dot"></span>
             <span id="offlineStatusText">১০০% অফলাইন প্রস্তুত</span>
@@ -152,6 +155,11 @@
         </div>
         <div id="homeRecentList" class="tx-list"></div>
       </div>
+
+      <!-- Cashier & Assistant Cashier Info Bar -->
+      <button type="button" id="homeCashierBtn" class="cashier-info-bar">
+        <span id="homeCashierText">👤 ক্যাশিয়ার ও সহকারী ক্যাশিয়ারের পরিচিতি যোগ করুন ✏️</span>
+      </button>
     </section>
 
     <!-- LEDGER VIEW -->
@@ -580,11 +588,20 @@
           <datalist id="categorySuggestions"></datalist>
           <div id="categoryChipsWrap" class="cat-chips-wrap"></div>
         </div>
-        <!-- Income-specific: Person's Name -->
+        <!-- Income-specific: Person's Name & Village Name -->
         <div class="form-group" id="incomePersonGroup">
-          <label class="form-label" for="entryPersonName" data-i18n="lblPersonName">ব্যক্তির নাম</label>
-          <input type="text" id="entryPersonName" class="text-input" list="memberNamesDatalist" autocomplete="off">
-          <datalist id="memberNamesDatalist"></datalist>
+          <div class="filter-row" style="margin-bottom:0;">
+            <div>
+              <label class="form-label" for="entryPersonName" data-i18n="lblPersonName">ব্যক্তির নাম</label>
+              <input type="text" id="entryPersonName" class="text-input" list="memberNamesDatalist" autocomplete="off">
+              <datalist id="memberNamesDatalist"></datalist>
+            </div>
+            <div>
+              <label class="form-label" for="entryVillageName" data-i18n="lblVillageName">গ্রামের নাম (ঐচ্ছিক)</label>
+              <input type="text" id="entryVillageName" class="text-input" list="villageNamesDatalist" placeholder="যেমন: রায়গড় / ভাদেশ্বর" autocomplete="off">
+              <datalist id="villageNamesDatalist"></datalist>
+            </div>
+          </div>
         </div>
         <!-- Expense-specific: Category Type -->
         <div class="form-group" id="expenseTypeGroup" style="display:none;">
@@ -659,6 +676,48 @@
       <div class="quick-actions" style="margin-bottom:0;">
         <button type="button" id="confirmCancelBtn" class="btn-outline" data-i18n="btnCancel">বাতিল</button>
         <button type="button" id="confirmOkBtn" class="action-btn btn-add-expense" data-i18n="btnConfirm">হ্যাঁ, মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sangha Name Modal -->
+  <div id="sanghaNameModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sanghaModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="sanghaModalTitle" class="modal-title" data-i18n="sanghaModalTitle">সংঘের নাম পরিবর্তন করুন</h3>
+        <button type="button" id="closeSanghaModalBtn" class="mini-btn">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sanghaNameInput" data-i18n="lblSanghaName">সংঘ / প্রতিষ্ঠানের নাম</label>
+        <input type="text" id="sanghaNameInput" class="text-input" placeholder="যেমন: রায়গড় সনাতনী সংঘ">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="eventTitleInput" data-i18n="lblEventTitle">অনুষ্ঠান / আয়-ব্যয় শিরোনাম</label>
+        <input type="text" id="eventTitleInput" class="text-input" placeholder="যেমন: কীর্তন ২০২৬ আয়-ব্যয় হিসাব">
+      </div>
+      <div class="filter-row" style="margin-bottom:10px;">
+        <div>
+          <label class="form-label" for="cashierNameInput" data-i18n="lblCashierName">ক্যাশিয়ারের নাম</label>
+          <input type="text" id="cashierNameInput" class="text-input" placeholder="নাম লিখুন">
+        </div>
+        <div>
+          <label class="form-label" for="cashierPhoneInput" data-i18n="lblCashierPhone">মোবাইল (ঐচ্ছিক)</label>
+          <input type="tel" id="cashierPhoneInput" class="text-input" placeholder="01XXXXXXXXX">
+        </div>
+      </div>
+      <div class="filter-row" style="margin-bottom:14px;">
+        <div>
+          <label class="form-label" for="asstCashierNameInput" data-i18n="lblAsstCashierName">সহকারী ক্যাশিয়ারের নাম</label>
+          <input type="text" id="asstCashierNameInput" class="text-input" placeholder="নাম লিখুন">
+        </div>
+        <div>
+          <label class="form-label" for="asstCashierPhoneInput" data-i18n="lblAsstCashierPhone">মোবাইল (ঐচ্ছিক)</label>
+          <input type="tel" id="asstCashierPhoneInput" class="text-input" placeholder="01XXXXXXXXX">
+        </div>
+      </div>
+      <div class="quick-actions" style="margin-bottom:0;">
+        <button type="button" id="cancelSanghaModalBtn" class="btn-outline" data-i18n="btnCancel">বাতিল</button>
+        <button type="button" id="saveSanghaModalBtn" class="action-btn btn-add-income" data-i18n="btnSaveSangha">সংরক্ষণ করুন</button>
       </div>
     </div>
   </div>
