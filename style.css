@@ -1752,3 +1752,33 @@ html, body {
   gap: 8px;
   margin-bottom: 10px;
 }
+
+.inkind-summary-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.inkind-summary-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+.inkind-summary-pills {
+  margin-bottom: 0;
+}
+button.inkind-pill {
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+button.inkind-pill:active {
+  transform: scale(0.96);
+}
+button.inkind-pill.active {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #15803d;
+}

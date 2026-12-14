@@ -106,6 +106,7 @@
       inKindOnly: 'কেবল পণ্য দান',
       typeInKind: 'পণ্য দান (🌾)',
       inKindTitle: 'পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)',
+      inKindSummaryTitle: '📦 পণ্যের সারাংশ (মোট পরিমাণ)',
       lblInKindCount: 'মোট এন্ট্রি',
       lblInKindUnique: 'বিভিন্ন পণ্য',
       lblInKindEstVal: 'আনুমানিক মূল্য',
@@ -246,6 +247,7 @@
       inKindOnly: 'In-Kind Goods Only',
       typeInKind: 'Goods (🌾)',
       inKindTitle: 'In-Kind Goods Donations (Sangha Income)',
+      inKindSummaryTitle: '📦 Goods Summary (Total Quantity)',
       lblInKindCount: 'Total Entries',
       lblInKindUnique: 'Unique Items',
       lblInKindEstVal: 'Est. Value',
@@ -437,6 +439,12 @@
     const s = String(str);
     if (state.lang === 'en') return s;
     return s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+  }
+
+  function parseLocaleNum(val) {
+    const s = String(val ?? '').trim().replace(/[০-৯]/g, (ch) => String(BN_DIGITS.indexOf(ch)));
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
   }
 
   function formatMoney(num) {
@@ -1441,15 +1449,25 @@
 
     const summaryMap = new Map();
     list.forEach((d) => {
-      const k = `${d.item}__${d.unit}`;
-      summaryMap.set(k, { item: d.item, unit: d.unit, total: (summaryMap.get(k)?.total || 0) + (Number(d.qty) || 0) });
+      const itemName = String(d.item || '').trim();
+      const unitName = String(d.unit || '').trim();
+      const qVal = parseLocaleNum(d.qty);
+      const safeQ = Number.isFinite(qVal) && qVal > 0 ? qVal : 0;
+      const k = `${itemName}__${unitName}`;
+      const prevTot = summaryMap.get(k)?.total || 0;
+      summaryMap.set(k, { item: itemName, unit: unitName, total: Math.round((prevTot + safeQ) * 100) / 100 });
     });
 
+    const curSearch = (document.getElementById('inKindSearchInput')?.value || '').trim();
     const pillsWrap = document.getElementById('inKindSummaryPills');
     if (pillsWrap) {
-      pillsWrap.innerHTML = Array.from(summaryMap.values())
-        .map((x) => `<span class="inkind-pill">🌾 ${escapeHtml(x.item)}: ${escapeHtml(toDigits(x.total))} ${escapeHtml(x.unit)}</span>`)
-        .join('');
+      if (!summaryMap.size) {
+        pillsWrap.innerHTML = `<span style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(state.lang === 'en' ? 'No goods added yet.' : 'এখনো কোনো পণ্য যোগ করা হয়নি।')}</span>`;
+      } else {
+        pillsWrap.innerHTML = Array.from(summaryMap.values())
+          .map((x) => `<button type="button" class="inkind-pill ${curSearch === x.item ? 'active' : ''}" data-filter-inkind-item="${escapeHtml(x.item)}">🌾 ${escapeHtml(x.item)}: ${escapeHtml(toDigits(x.total))} ${escapeHtml(x.unit)}</button>`)
+          .join('');
+      }
     }
 
     const q = (document.getElementById('inKindSearchInput')?.value || '').trim().toLowerCase();
@@ -1971,7 +1989,7 @@
       if (state.formType === 'inkind') {
         const donor = document.getElementById('modalInKindDonor').value.trim();
         const item = document.getElementById('modalInKindItem').value.trim();
-        const qty = Number(document.getElementById('modalInKindQty').value);
+        const qty = parseLocaleNum(document.getElementById('modalInKindQty').value);
         const unit = document.getElementById('modalInKindUnit').value || 'কেজি';
         if (!donor || !item || !Number.isFinite(qty) || qty <= 0) {
           showToast(t.toastInvalidInKind);
@@ -2498,7 +2516,7 @@
       const date = document.getElementById('inKindDateInput').value || getTodayISO();
       const donor = document.getElementById('inKindDonorInput').value.trim();
       const item = document.getElementById('inKindItemInput').value.trim();
-      const qty = Number(document.getElementById('inKindQtyInput').value);
+      const qty = parseLocaleNum(document.getElementById('inKindQtyInput').value);
       const unit = document.getElementById('inKindUnitSelect').value || 'কেজি';
       if (!donor || !item || !Number.isFinite(qty) || qty <= 0) {
         showToast(t.toastInvalidInKind);
@@ -2522,6 +2540,15 @@
     });
 
     document.getElementById('inKindSearchInput').addEventListener('input', renderInKindDonations);
+    document.getElementById('inKindSummaryPills').addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-filter-inkind-item]');
+      if (!pill) return;
+      const itemVal = pill.getAttribute('data-filter-inkind-item');
+      const sInp = document.getElementById('inKindSearchInput');
+      if (!sInp) return;
+      sInp.value = sInp.value.trim() === itemVal ? '' : itemVal;
+      renderInKindDonations();
+    });
 
     document.getElementById('copyInKindWaBtn').addEventListener('click', async () => {
       const list = state.extras.inKindDonations || [];

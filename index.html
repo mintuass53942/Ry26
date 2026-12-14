@@ -369,7 +369,10 @@
           <h2 class="panel-title" data-i18n="inKindTitle">পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)</h2>
         </div>
 
-        <div id="inKindSummaryPills" class="inkind-summary-pills"></div>
+        <div class="inkind-summary-box">
+          <div class="inkind-summary-title" data-i18n="inKindSummaryTitle">📦 পণ্যের সারাংশ (মোট পরিমাণ)</div>
+          <div id="inKindSummaryPills" class="inkind-summary-pills"></div>
+        </div>
 
         <div class="filter-bar" style="margin-bottom:8px;">
           <div class="filter-row">
@@ -380,7 +383,7 @@
             <input type="text" id="inKindItemInput" class="text-input" list="inKindItemsDatalist" placeholder="পণ্যের নাম (চাল, ডাল, তেল)" autocomplete="off">
             <datalist id="inKindItemsDatalist"></datalist>
             <div class="inkind-qty-row">
-              <input type="number" id="inKindQtyInput" class="text-input" min="0.1" step="any" placeholder="পরিমাণ">
+              <input type="text" inputmode="decimal" id="inKindQtyInput" class="text-input" placeholder="পরিমাণ (যেমন: ২৫)">
               <select id="inKindUnitSelect" class="select-input">
                 <option value="কেজি">কেজি</option>
                 <option value="লিটার">লিটার</option>
@@ -603,7 +606,7 @@
           <div class="filter-row" style="margin-bottom:12px;">
             <div class="form-group" style="margin-bottom:0;">
               <label class="form-label" for="modalInKindQty" data-i18n="lblInKindQty">পরিমাণ</label>
-              <input type="number" id="modalInKindQty" class="text-input" min="0.1" step="any" placeholder="যেমন: ২৫">
+              <input type="text" inputmode="decimal" id="modalInKindQty" class="text-input" placeholder="যেমন: ২৫">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label class="form-label" for="modalInKindUnit" data-i18n="lblInKindUnit">একক</label>
