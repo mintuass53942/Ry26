@@ -7,6 +7,7 @@
   const EXTRAS_KEY = 'raygarh_kirtan_2026_extras_v1';
   const DENOMS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
   const COINS = [5, 2, 1];
+  const INKIND_PRESETS = ['চাল', 'ডাল', 'সয়াবিন তেল', 'সরিষার তেল', 'চিনি', 'লবণ', 'আলু', 'ময়দা', 'সুজি', 'ঘি', 'দুধ', 'ফলমূল', 'মসলা'];
 
   const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   const BN_MONTHS = [
@@ -100,6 +101,23 @@
       dueBalanceTitle: 'বকেয়া টাকার স্থিতি',
       bankBalanceMini: '🏦 ব্যাংক ব্যালেন্স',
       shortcutCounter: '🧮 টাকা গণনা',
+      shortcutInKind: '🌾 পণ্য দান',
+      repTabInKind: '🌾 পণ্য দান',
+      inKindOnly: 'কেবল পণ্য দান',
+      typeInKind: 'পণ্য দান (🌾)',
+      inKindTitle: 'পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)',
+      lblInKindCount: 'মোট এন্ট্রি',
+      lblInKindUnique: 'বিভিন্ন পণ্য',
+      lblInKindEstVal: 'আনুমানিক মূল্য',
+      btnAddInKind: '+ পণ্য দান যোগ করুন',
+      btnCopyInKindWa: '📋 তালিকা কপি',
+      toastInKindCopied: 'পণ্য দানের তালিকা কপি হয়েছে!',
+      lblInKindDonor: 'ব্যক্তি বা প্রতিষ্ঠানের নাম',
+      lblInKindItem: 'পণ্যের নাম',
+      lblInKindQty: 'পরিমাণ',
+      lblInKindUnit: 'একক',
+      lblInKindEstValOpt: 'আনুমানিক মূল্য ৳ (ঐচ্ছিক)',
+      toastInvalidInKind: 'অনুগ্রহ করে দাতার নাম, পণ্যের নাম এবং সঠিক পরিমাণ লিখুন।',
       shortcutDues: '👥 সদস্য বকেয়া',
       shortcutWa: '📋 রিপোর্ট কপি',
       repTabOverview: '📊 সারসংক্ষেপ',
@@ -223,6 +241,23 @@
       dueBalanceTitle: 'Due Balance',
       bankBalanceMini: '🏦 Bank Balance',
       shortcutCounter: '🧮 Counter',
+      shortcutInKind: '🌾 In-Kind Goods',
+      repTabInKind: '🌾 Goods',
+      inKindOnly: 'In-Kind Goods Only',
+      typeInKind: 'Goods (🌾)',
+      inKindTitle: 'In-Kind Goods Donations (Sangha Income)',
+      lblInKindCount: 'Total Entries',
+      lblInKindUnique: 'Unique Items',
+      lblInKindEstVal: 'Est. Value',
+      btnAddInKind: '+ Add Goods Donation',
+      btnCopyInKindWa: '📋 Copy List',
+      toastInKindCopied: 'In-kind goods list copied!',
+      lblInKindDonor: 'Donor / Organization Name',
+      lblInKindItem: 'Item Name',
+      lblInKindQty: 'Quantity',
+      lblInKindUnit: 'Unit',
+      lblInKindEstValOpt: 'Estimated Value ৳ (Optional)',
+      toastInvalidInKind: 'Please enter donor name, item name, and valid quantity.',
       shortcutDues: '👥 Member Dues',
       shortcutWa: '📋 Copy Report',
       repTabOverview: '📊 Summary',
@@ -372,6 +407,7 @@
     homeCustomDate: getTodayISO(),
     entries: Array.isArray(savedEntries) ? savedEntries : defaultSampleEntries(),
     editingId: null,
+    editingInKindId: null,
     formType: 'income',
     confirmCallback: null,
     counter: savedCounter && typeof savedCounter === 'object' ? { ...defaultCounter, ...savedCounter } : { ...defaultCounter },
@@ -387,7 +423,8 @@
       bankTxs: Array.isArray(savedExtras.bankTxs) ? savedExtras.bankTxs : [],
       bankOpening: Number(savedExtras.bankOpening) || 0,
       emergencyFunds: Array.isArray(savedExtras.emergencyFunds) ? savedExtras.emergencyFunds : [],
-      expenseDues: Array.isArray(savedExtras.expenseDues) ? savedExtras.expenseDues : []
+      expenseDues: Array.isArray(savedExtras.expenseDues) ? savedExtras.expenseDues : [],
+      inKindDonations: Array.isArray(savedExtras.inKindDonations) ? savedExtras.inKindDonations : []
     },
     deferredPrompt: null
   };
@@ -736,6 +773,36 @@
       return;
     }
 
+    if (typeF === 'inkind') {
+      const list = (state.extras.inKindDonations || []).filter((d) => {
+        if (!q) return true;
+        return `${d.donor} ${d.item} ${d.qty} ${d.unit}`.toLowerCase().includes(q);
+      });
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">${escapeHtml(t.noEntries)}</div>`;
+      } else {
+        container.innerHTML = list.map((d) => `
+          <div class="tx-item inkind">
+            <div class="tx-left">
+              <div class="tx-top-meta">
+                <span class="tx-badge inkind">🌾 ${escapeHtml(d.item)} — ${escapeHtml(toDigits(d.qty))} ${escapeHtml(d.unit)}</span>
+                <span class="tx-date">${escapeHtml(formatDateDisplay(d.date || getTodayISO()))}</span>
+              </div>
+              <div class="tx-party">${escapeHtml(d.donor)}</div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount inkind">${escapeHtml(toDigits(d.qty) + ' ' + d.unit)}</div>
+              <div class="tx-actions">
+                <button type="button" class="mini-btn" data-edit-inkind="${escapeHtml(d.id)}">${escapeHtml(t.editBtn)}</button>
+                <button type="button" class="mini-btn danger" data-del-inkind="${escapeHtml(d.id)}">${escapeHtml(t.deleteBtn)}</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      return;
+    }
+
     const filtered = state.entries.filter((e) => {
       if (typeF !== 'all' && e.type !== typeF) return false;
       if (catF !== 'all' && getCategoryLabel(e.type, e.category) !== catF) return false;
@@ -915,6 +982,18 @@
       return `   • [${lbl}] ${b.note || lbl} (${formatDateDisplay(b.date || today)}) — ${formatMoney(b.amount)}`;
     });
 
+    // In-Kind Donations (পণ্য দান)
+    const ikList = state.extras.inKindDonations || [];
+    const ikLines = [];
+    const ikSummaryMap = new Map();
+    ikList.forEach((d, i) => {
+      const qNum = Number(d.qty) || 0;
+      const key = `${d.item}__${d.unit}`;
+      ikSummaryMap.set(key, { item: d.item, unit: d.unit, total: (ikSummaryMap.get(key)?.total || 0) + qNum });
+      ikLines.push(`   • ${toDigits(i + 1)}. ${d.donor} — ${d.item}: ${toDigits(d.qty)} ${d.unit}`);
+    });
+    const ikSummaryTxt = Array.from(ikSummaryMap.values()).map((x) => `${x.item}: ${toDigits(x.total)} ${x.unit}`).join(' | ');
+
     // Cash Counter
     const cb = getCounterBreakdown();
     const counterDiff = cb.grandTotal - cashBal;
@@ -970,6 +1049,13 @@
         sections.push(`🆘 *ইমারজেন্সি ফান্ড (মোট: ${formatMoney(efTotal)})*`);
         sections.push(...efLines);
       }
+    }
+
+    if (ikLines.length) {
+      sections.push(`──────────────────`);
+      sections.push(`🌾 *পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)*`);
+      if (ikSummaryTxt) sections.push(`   📦 মোট: ${ikSummaryTxt}`);
+      sections.push(...ikLines);
     }
 
     if (cb.grandTotal > 0) {
@@ -1342,6 +1428,63 @@
     }).join('');
   }
 
+  function renderInKindDonations() {
+    const dl = document.getElementById('inKindItemsDatalist');
+    const list = state.extras.inKindDonations || [];
+    if (dl) {
+      const itemsSet = new Set(INKIND_PRESETS);
+      list.forEach((d) => { if (d.item) itemsSet.add(d.item); });
+      dl.innerHTML = Array.from(itemsSet).map((it) => `<option value="${escapeHtml(it)}">`).join('');
+    }
+    const dateInp = document.getElementById('inKindDateInput');
+    if (dateInp && !dateInp.value) dateInp.value = getTodayISO();
+
+    const summaryMap = new Map();
+    list.forEach((d) => {
+      const k = `${d.item}__${d.unit}`;
+      summaryMap.set(k, { item: d.item, unit: d.unit, total: (summaryMap.get(k)?.total || 0) + (Number(d.qty) || 0) });
+    });
+
+    const pillsWrap = document.getElementById('inKindSummaryPills');
+    if (pillsWrap) {
+      pillsWrap.innerHTML = Array.from(summaryMap.values())
+        .map((x) => `<span class="inkind-pill">🌾 ${escapeHtml(x.item)}: ${escapeHtml(toDigits(x.total))} ${escapeHtml(x.unit)}</span>`)
+        .join('');
+    }
+
+    const q = (document.getElementById('inKindSearchInput')?.value || '').trim().toLowerCase();
+    const filtered = list.filter((d) => {
+      if (!q) return true;
+      return `${d.donor} ${d.item} ${d.qty} ${d.unit}`.toLowerCase().includes(q);
+    });
+
+    const wrap = document.getElementById('inKindList');
+    if (!wrap) return;
+    const t = I18N[state.lang];
+    if (!filtered.length) {
+      wrap.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(t.noEntries)}</div>`;
+      return;
+    }
+    wrap.innerHTML = filtered.map((d) => `
+      <div class="tx-item inkind" style="margin-top:8px;">
+        <div class="tx-left">
+          <div class="tx-top-meta">
+            <span class="tx-badge inkind">🌾 ${escapeHtml(d.item)} — ${escapeHtml(toDigits(d.qty))} ${escapeHtml(d.unit)}</span>
+            <span class="tx-date">${escapeHtml(formatDateDisplay(d.date || getTodayISO()))}</span>
+          </div>
+          <div class="tx-party">${escapeHtml(d.donor)}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount inkind">${escapeHtml(toDigits(d.qty) + ' ' + d.unit)}</div>
+          <div class="tx-actions">
+            <button type="button" class="mini-btn" data-edit-inkind="${escapeHtml(d.id)}">${escapeHtml(t.editBtn)}</button>
+            <button type="button" class="mini-btn danger" data-del-inkind="${escapeHtml(d.id)}">${escapeHtml(t.deleteBtn)}</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
   function renderReports() {
     let inc = 0;
     let exp = 0;
@@ -1387,6 +1530,7 @@
     renderPurchases();
     renderExpenseDues();
     renderBankTxs();
+    renderInKindDonations();
 
     const waAllBtn = document.getElementById('waFilterAll');
     const waTodayBtn = document.getElementById('waFilterToday');
@@ -1602,32 +1746,87 @@
       input.value = '';
     }
 
+    const catGroup = document.getElementById('entryCategoryGroup');
     const incomeGroup = document.getElementById('incomePersonGroup');
     const expenseGroup = document.getElementById('expenseTypeGroup');
+    const inKindGroup = document.getElementById('inKindModalGroup');
+    const amountGroup = document.getElementById('entryAmountGroup');
     const catInput = document.getElementById('entryCategorySelect');
     if (catInput) catInput.placeholder = t.categorySelectPlaceholder;
     const personInput = document.getElementById('entryPersonName');
     const expTypeInput = document.getElementById('entryExpenseType');
+    const amtInput = document.getElementById('entryAmount');
+    const ikDonor = document.getElementById('modalInKindDonor');
+    const ikItem = document.getElementById('modalInKindItem');
+    const ikQty = document.getElementById('modalInKindQty');
 
-    if (type === 'income') {
+    if (type === 'inkind') {
+      if (catGroup) catGroup.style.display = 'none';
+      incomeGroup.style.display = 'none';
+      expenseGroup.style.display = 'none';
+      if (inKindGroup) inKindGroup.style.display = 'block';
+      if (amountGroup) amountGroup.style.display = 'none';
+      catInput.required = false;
+      personInput.required = false;
+      expTypeInput.required = false;
+      amtInput.required = false;
+      if (ikDonor) ikDonor.required = true;
+      if (ikItem) ikItem.required = true;
+      if (ikQty) ikQty.required = true;
+      const ikChips = document.getElementById('inKindChipsWrap');
+      if (ikChips) {
+        const curIk = (ikItem?.value || '').trim();
+        ikChips.innerHTML = INKIND_PRESETS.slice(0, 8).map((lbl) =>
+          `<button type="button" class="cat-chip ${curIk === lbl ? 'active' : ''}" data-inkind-chip="${escapeHtml(lbl)}">${escapeHtml(lbl)}</button>`
+        ).join('');
+      }
+    } else if (type === 'income') {
+      if (catGroup) catGroup.style.display = 'block';
       incomeGroup.style.display = 'block';
       expenseGroup.style.display = 'none';
+      if (inKindGroup) inKindGroup.style.display = 'none';
+      if (amountGroup) amountGroup.style.display = 'block';
+      catInput.required = true;
       personInput.required = true;
       expTypeInput.required = false;
+      amtInput.required = true;
+      if (ikDonor) ikDonor.required = false;
+      if (ikItem) ikItem.required = false;
+      if (ikQty) ikQty.required = false;
     } else {
+      if (catGroup) catGroup.style.display = 'block';
       incomeGroup.style.display = 'none';
       expenseGroup.style.display = 'block';
+      if (inKindGroup) inKindGroup.style.display = 'none';
+      if (amountGroup) amountGroup.style.display = 'block';
+      catInput.required = true;
       personInput.required = false;
       expTypeInput.required = true;
+      amtInput.required = true;
+      if (ikDonor) ikDonor.required = false;
+      if (ikItem) ikItem.required = false;
+      if (ikQty) ikQty.required = false;
     }
   }
 
-  function openEntryModal(type, editId = null) {
+  function openEntryModal(type, editId = null, editInKindId = null) {
     const t = I18N[state.lang];
     state.editingId = editId;
+    state.editingInKindId = editInKindId;
     const modal = document.getElementById('entryModal');
 
-    if (editId) {
+    if (editInKindId) {
+      const existingIk = (state.extras.inKindDonations || []).find((d) => d.id === editInKindId);
+      if (!existingIk) return;
+      state.formType = 'inkind';
+      document.getElementById('entryModalTitle').textContent = t.modalEditTitle;
+      document.getElementById('entryDate').value = existingIk.date || getTodayISO();
+      document.getElementById('modalInKindDonor').value = existingIk.donor || '';
+      document.getElementById('modalInKindItem').value = existingIk.item || '';
+      document.getElementById('modalInKindQty').value = existingIk.qty || '';
+      document.getElementById('modalInKindUnit').value = existingIk.unit || 'কেজি';
+      updateModalFieldsForType('inkind');
+    } else if (editId) {
       const existing = state.entries.find((e) => e.id === editId);
       if (!existing) return;
       state.formType = existing.type;
@@ -1644,10 +1843,18 @@
       document.getElementById('entryPersonName').value = '';
       document.getElementById('entryExpenseType').value = '';
       document.getElementById('entryAmount').value = '';
+      const ikDonor = document.getElementById('modalInKindDonor');
+      const ikItem = document.getElementById('modalInKindItem');
+      const ikQty = document.getElementById('modalInKindQty');
+      if (ikDonor) ikDonor.value = '';
+      if (ikItem) ikItem.value = '';
+      if (ikQty) ikQty.value = '';
       updateModalFieldsForType(type);
     }
 
     document.getElementById('typeBtnIncome').classList.toggle('active', state.formType === 'income');
+    const ikBtn = document.getElementById('typeBtnInKind');
+    if (ikBtn) ikBtn.classList.toggle('active', state.formType === 'inkind');
     document.getElementById('typeBtnExpense').classList.toggle('active', state.formType === 'expense');
     modal.classList.add('open');
   }
@@ -1655,6 +1862,7 @@
   function closeEntryModal() {
     document.getElementById('entryModal').classList.remove('open');
     state.editingId = null;
+    state.editingInKindId = null;
   }
 
   function openConfirmModal(msg, onConfirm) {
@@ -1695,6 +1903,8 @@
     document.getElementById('homeMiniBankBtn').addEventListener('click', () => switchTab('reports', 'bank'));
     document.getElementById('shortcutCounterBtn').addEventListener('click', () => switchTab('counter'));
     document.getElementById('shortcutDuesBtn').addEventListener('click', () => switchTab('reports', 'dues'));
+    const ikShortBtn = document.getElementById('shortcutInKindBtn');
+    if (ikShortBtn) ikShortBtn.addEventListener('click', () => switchTab('reports', 'inkind'));
     document.getElementById('shortcutWaBtn').addEventListener('click', () => switchTab('reports', 'export'));
     document.querySelectorAll('.rep-subtab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchRepSubTab(btn.getAttribute('data-rep-sub')));
@@ -1723,14 +1933,30 @@
     document.getElementById('typeBtnIncome').addEventListener('click', () => {
       state.formType = 'income';
       document.getElementById('typeBtnIncome').classList.add('active');
+      document.getElementById('typeBtnInKind').classList.remove('active');
       document.getElementById('typeBtnExpense').classList.remove('active');
       updateModalFieldsForType('income');
+    });
+    document.getElementById('typeBtnInKind').addEventListener('click', () => {
+      state.formType = 'inkind';
+      document.getElementById('typeBtnInKind').classList.add('active');
+      document.getElementById('typeBtnIncome').classList.remove('active');
+      document.getElementById('typeBtnExpense').classList.remove('active');
+      updateModalFieldsForType('inkind');
     });
     document.getElementById('typeBtnExpense').addEventListener('click', () => {
       state.formType = 'expense';
       document.getElementById('typeBtnExpense').classList.add('active');
       document.getElementById('typeBtnIncome').classList.remove('active');
+      document.getElementById('typeBtnInKind').classList.remove('active');
       updateModalFieldsForType('expense');
+    });
+    document.getElementById('inKindChipsWrap').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-inkind-chip]');
+      if (!chip) return;
+      document.getElementById('modalInKindItem').value = chip.getAttribute('data-inkind-chip');
+      document.querySelectorAll('#inKindChipsWrap .cat-chip').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
     });
 
     document.getElementById('closeEntryModalBtn').addEventListener('click', closeEntryModal);
@@ -1742,6 +1968,40 @@
       e.preventDefault();
       const t = I18N[state.lang];
       const date = document.getElementById('entryDate').value || getTodayISO();
+      if (state.formType === 'inkind') {
+        const donor = document.getElementById('modalInKindDonor').value.trim();
+        const item = document.getElementById('modalInKindItem').value.trim();
+        const qty = Number(document.getElementById('modalInKindQty').value);
+        const unit = document.getElementById('modalInKindUnit').value || 'কেজি';
+        if (!donor || !item || !Number.isFinite(qty) || qty <= 0) {
+          showToast(t.toastInvalidInKind);
+          return;
+        }
+        if (state.editingInKindId) {
+          state.extras.inKindDonations = (state.extras.inKindDonations || []).map((d) =>
+            d.id === state.editingInKindId ? { ...d, date, donor, item, qty, unit } : d
+          );
+          writeStorage(EXTRAS_KEY, state.extras);
+          closeEntryModal();
+          renderAll();
+          showToast(t.toastUpdated);
+        } else {
+          state.extras.inKindDonations = state.extras.inKindDonations || [];
+          state.extras.inKindDonations.unshift({
+            id: 'ikd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date,
+            donor,
+            item,
+            qty,
+            unit
+          });
+          writeStorage(EXTRAS_KEY, state.extras);
+          closeEntryModal();
+          renderAll();
+          showToast(t.toastSaved);
+        }
+        return;
+      }
       const category = document.getElementById('entryCategorySelect').value.trim();
       const personName = document.getElementById('entryPersonName').value.trim();
       const expenseType = document.getElementById('entryExpenseType').value.trim();
@@ -1790,6 +2050,22 @@
       const editBtn = e.target.closest('[data-edit-id]');
       if (editBtn) {
         openEntryModal('income', editBtn.getAttribute('data-edit-id'));
+        return;
+      }
+      const editIkBtn = e.target.closest('[data-edit-inkind]');
+      if (editIkBtn) {
+        openEntryModal('inkind', null, editIkBtn.getAttribute('data-edit-inkind'));
+        return;
+      }
+      const delIkBtn = e.target.closest('[data-del-inkind]');
+      if (delIkBtn) {
+        const ikId = delIkBtn.getAttribute('data-del-inkind');
+        openConfirmModal(I18N[state.lang].confirmDeleteMsg, () => {
+          state.extras.inKindDonations = (state.extras.inKindDonations || []).filter((d) => d.id !== ikId);
+          writeStorage(EXTRAS_KEY, state.extras);
+          renderAll();
+          showToast(I18N[state.lang].toastDeleted);
+        });
         return;
       }
       const delBtn = e.target.closest('[data-del-id]');
@@ -2217,6 +2493,54 @@
       }
     });
 
+    document.getElementById('addInKindBtn').addEventListener('click', () => {
+      const t = I18N[state.lang];
+      const date = document.getElementById('inKindDateInput').value || getTodayISO();
+      const donor = document.getElementById('inKindDonorInput').value.trim();
+      const item = document.getElementById('inKindItemInput').value.trim();
+      const qty = Number(document.getElementById('inKindQtyInput').value);
+      const unit = document.getElementById('inKindUnitSelect').value || 'কেজি';
+      if (!donor || !item || !Number.isFinite(qty) || qty <= 0) {
+        showToast(t.toastInvalidInKind);
+        return;
+      }
+      state.extras.inKindDonations = state.extras.inKindDonations || [];
+      state.extras.inKindDonations.unshift({
+        id: 'ikd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date,
+        donor,
+        item,
+        qty,
+        unit
+      });
+      writeStorage(EXTRAS_KEY, state.extras);
+      document.getElementById('inKindDonorInput').value = '';
+      document.getElementById('inKindItemInput').value = '';
+      document.getElementById('inKindQtyInput').value = '';
+      renderAll();
+      showToast(t.toastSaved);
+    });
+
+    document.getElementById('inKindSearchInput').addEventListener('input', renderInKindDonations);
+
+    document.getElementById('copyInKindWaBtn').addEventListener('click', async () => {
+      const list = state.extras.inKindDonations || [];
+      const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)*', '──────────────────'];
+      if (!list.length) {
+        lines.push('• কোনো পণ্য দানের হিসাব নেই।');
+      } else {
+        const sumMap = new Map();
+        list.forEach((d, i) => {
+          const k = `${d.item}__${d.unit}`;
+          sumMap.set(k, { item: d.item, unit: d.unit, total: (sumMap.get(k)?.total || 0) + (Number(d.qty) || 0) });
+          lines.push(`${toDigits(i + 1)}. ${d.donor} — *${d.item}:* ${toDigits(d.qty)} ${d.unit}`);
+        });
+        lines.push('──────────────────');
+        lines.push('*মোট পণ্যের বিবরণ:* ' + Array.from(sumMap.values()).map((x) => `${x.item}: ${toDigits(x.total)} ${x.unit}`).join(' | '));
+      }
+      fallbackCopy(lines.join('\n'), () => showToast(I18N[state.lang].toastInKindCopied));
+    });
+
     document.getElementById('copyBankWaBtn').addEventListener('click', async () => {
       let totalDep = 0, totalWdr = 0;
       const lines = ['*রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬*', '*ব্যাংক হিসাবের বিবরণ (জমা ও উত্তোলন)*', '──────────────────'];
@@ -2387,6 +2711,17 @@
         return `<h3>🧮 টাকা গণনার বিবরণ (নোট ও কয়েন)</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">মূল্যমান</th><th style="text-align:center;padding:5px 8px;">সংখ্যা</th><th style="text-align:right;padding:5px 8px;">মোট টাকা</th></tr></thead><tbody>${rows}</tbody></table><div style="font-size:13px;font-weight:800;display:flex;justify-content:space-between;background:#ecfdf5;padding:8px 10px;border-radius:6px;"><span>গণনাকৃত সর্বমোট: ${escapeHtml(formatMoney(cb.grandTotal))}</span><span>হাতে স্থিতির পার্থক্য: ${escapeHtml(diffStr)}</span></div>`;
       })();
 
+      const inKindSection = (state.extras.inKindDonations || []).length ? (() => {
+        const sumMap = new Map();
+        const rows = state.extras.inKindDonations.map((d, i) => {
+          const k = `${d.item}__${d.unit}`;
+          sumMap.set(k, { item: d.item, unit: d.unit, total: (sumMap.get(k)?.total || 0) + (Number(d.qty) || 0) });
+          return `<tr><td>${toDigits(i + 1)}. ${escapeHtml(formatDateDisplay(d.date || getTodayISO()))}</td><td>${escapeHtml(d.donor)}</td><td>${escapeHtml(d.item)}</td><td style="text-align:right;font-weight:700;">${escapeHtml(toDigits(d.qty))} ${escapeHtml(d.unit)}</td></tr>`;
+        }).join('');
+        const sumStr = Array.from(sumMap.values()).map((x) => `${escapeHtml(x.item)}: <strong>${escapeHtml(toDigits(x.total))} ${escapeHtml(x.unit)}</strong>`).join(' | ');
+        return `<h3>🌾 পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)</h3><p style="font-size:12px;margin:4px 0 8px;">মোট পণ্য: ${sumStr}</p><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;"><thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:5px 8px;">তারিখ</th><th style="text-align:left;padding:5px 8px;">ব্যক্তি / প্রতিষ্ঠান</th><th style="text-align:left;padding:5px 8px;">পণ্য</th><th style="text-align:right;padding:5px 8px;">পরিমাণ</th></tr></thead><tbody>${rows}</tbody></table>`;
+      })() : '';
+
       return `
         <div style="text-align:center;border-bottom:2px solid #047857;padding-bottom:10px;margin-bottom:14px;">
           <h1 style="margin:0;font-size:20px;color:#064e3b;">রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬</h1>
@@ -2401,6 +2736,7 @@
           <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;"><strong>পাওনা / দেনা:</strong><br><span style="font-size:12px;font-weight:700;">পাওনা: ${escapeHtml(formatMoney(recDue))}<br>দেনা: ${escapeHtml(formatMoney(eDue))}</span></div>
         </div>
         ${renderCatSection('আয়ের খাতভিত্তিক বিবরণ', groupByCat('income'))}
+        ${inKindSection}
         ${renderCatSection('ব্যয়ের খাতভিত্তিক বিবরণ', groupByCat('expense'))}
         ${memberSection}
         ${saleSection}

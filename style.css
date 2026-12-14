@@ -1521,7 +1521,7 @@ html, body {
 
 .home-shortcuts-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   margin-bottom: 14px;
 }
@@ -1546,8 +1546,8 @@ html, body {
 
 /* Reports Sub-Tabs */
 .rep-subtabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 12px;
   position: sticky;
@@ -1558,13 +1558,15 @@ html, body {
 }
 
 .rep-subtab-btn {
+  flex: 1 1 auto;
+  min-width: 72px;
   border: 1.5px solid var(--border-color);
   background: var(--bg-card);
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 800;
-  padding: 8px 4px;
+  padding: 8px 6px;
   border-radius: 10px;
   cursor: pointer;
   text-align: center;
@@ -1668,4 +1670,85 @@ html, body {
 }
 #coinDenomList .denom-row {
   border-left: 4px solid #f59e0b;
+}
+
+/* In-Kind Donations (পণ্য দান) */
+#shortcutInKindBtn {
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+[data-theme="dark"] #shortcutInKindBtn {
+  background: #052e16;
+  color: #86efac;
+  border-color: #166534;
+}
+
+.rep-subtab-btn[data-rep-sub="inkind"].active {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+#inKindCard {
+  border-top: 4px solid #16a34a;
+}
+
+.inkind-summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.inkind-pill {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+[data-theme="dark"] .inkind-pill {
+  background: #052e16;
+  color: #86efac;
+  border-color: #166534;
+}
+
+.inkind-qty-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.type-toggle.type-toggle-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.type-btn.inkind.active {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+.tx-item.inkind {
+  border-left: 4px solid #16a34a;
+}
+.tx-badge.inkind {
+  background: #dcfce7;
+  color: #166534;
+}
+.tx-amount.inkind {
+  color: #15803d;
+}
+[data-theme="dark"] .tx-badge.inkind {
+  background: #052e16;
+  color: #86efac;
+}
+[data-theme="dark"] .tx-amount.inkind {
+  color: #4ade80;
+}
+
+.inkind-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
 }

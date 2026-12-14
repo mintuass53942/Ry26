@@ -7,8 +7,8 @@
   <meta name="description" content="রায়গড় সনাতনী সংঘের ২০২৬ কীর্তনের আয়-ব্যয় হিসাব সংরক্ষণের ১০০% অফলাইন PWA অ্যাপ">
   <title>রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬ আয়-ব্যয় হিসাব</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -125,6 +125,7 @@
       <div class="home-shortcuts-row">
         <button type="button" id="shortcutCounterBtn" class="shortcut-pill" data-i18n="shortcutCounter">🧮 টাকা গণনা</button>
         <button type="button" id="shortcutDuesBtn" class="shortcut-pill" data-i18n="shortcutDues">👥 সদস্য বকেয়া</button>
+        <button type="button" id="shortcutInKindBtn" class="shortcut-pill" data-i18n="shortcutInKind">🌾 পণ্য দান</button>
         <button type="button" id="shortcutWaBtn" class="shortcut-pill" data-i18n="shortcutWa">📋 রিপোর্ট কপি</button>
       </div>
 
@@ -163,6 +164,7 @@
             <option value="income" data-i18n="incomeOnly">কেবল আয়</option>
             <option value="expense" data-i18n="expenseOnly">কেবল ব্যয়</option>
             <option value="due" data-i18n="dueOnly">কেবল বকেয়া</option>
+            <option value="inkind" data-i18n="inKindOnly">কেবল পণ্য দান</option>
           </select>
           <select id="ledgerCatFilter" class="select-input"></select>
         </div>
@@ -175,6 +177,7 @@
       <div id="repSubTabs" class="rep-subtabs">
         <button type="button" class="rep-subtab-btn active" data-rep-sub="overview" data-i18n="repTabOverview">📊 সারসংক্ষেপ</button>
         <button type="button" class="rep-subtab-btn" data-rep-sub="dues" data-i18n="repTabDues">⏳ বকেয়া</button>
+        <button type="button" class="rep-subtab-btn" data-rep-sub="inkind" data-i18n="repTabInKind">🌾 পণ্য দান</button>
         <button type="button" class="rep-subtab-btn" data-rep-sub="bank" data-i18n="repTabBank">🏦 ব্যাংক</button>
         <button type="button" class="rep-subtab-btn" data-rep-sub="export" data-i18n="repTabExport">📄 রিপোর্ট</button>
       </div>
@@ -360,6 +363,49 @@
       </div>
 
 </div>
+<div class="rep-subpane" data-rep-pane="inkind">
+      <div class="panel-card" id="inKindCard">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="inKindTitle">পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)</h2>
+        </div>
+
+        <div id="inKindSummaryPills" class="inkind-summary-pills"></div>
+
+        <div class="filter-bar" style="margin-bottom:8px;">
+          <div class="filter-row">
+            <input type="date" id="inKindDateInput" class="text-input">
+            <input type="text" id="inKindDonorInput" class="text-input" list="memberNamesDatalist" placeholder="ব্যক্তি বা প্রতিষ্ঠানের নাম" autocomplete="off">
+          </div>
+          <div class="filter-row">
+            <input type="text" id="inKindItemInput" class="text-input" list="inKindItemsDatalist" placeholder="পণ্যের নাম (চাল, ডাল, তেল)" autocomplete="off">
+            <datalist id="inKindItemsDatalist"></datalist>
+            <div class="inkind-qty-row">
+              <input type="number" id="inKindQtyInput" class="text-input" min="0.1" step="any" placeholder="পরিমাণ">
+              <select id="inKindUnitSelect" class="select-input">
+                <option value="কেজি">কেজি</option>
+                <option value="লিটার">লিটার</option>
+                <option value="বস্তা">বস্তা</option>
+                <option value="প্যাকেট">প্যাকেট</option>
+                <option value="ড্রাম">ড্রাম</option>
+                <option value="বোতল">বোতল</option>
+                <option value="পিস">পিস</option>
+                <option value="হালি">হালি</option>
+                <option value="ডজন">ডজন</option>
+                <option value="মণ">মণ</option>
+                <option value="অন্যান্য">অন্যান্য</option>
+              </select>
+            </div>
+          </div>
+          <div class="member-filter-row" style="margin:0;">
+            <button type="button" id="addInKindBtn" class="btn-outline" style="flex:1;" data-i18n="btnAddInKind">+ পণ্য দান যোগ করুন</button>
+            <button type="button" id="copyInKindWaBtn" class="pill-btn" data-i18n="btnCopyInKindWa">📋 তালিকা কপি</button>
+          </div>
+        </div>
+
+        <input type="search" id="inKindSearchInput" class="search-input" style="margin-bottom:8px;" placeholder="দাতার নাম বা পণ্য দিয়ে খুঁজুন...">
+        <div id="inKindList"></div>
+      </div>
+</div>
 <div class="rep-subpane" data-rep-pane="bank">
       <!-- Bank Deposit & Withdrawal Tracker -->
       <div class="panel-card" id="bankTrackerCard">
@@ -515,8 +561,9 @@
       </div>
       <form id="entryForm">
         <div class="form-group">
-          <div class="type-toggle">
+          <div class="type-toggle type-toggle-3">
             <button type="button" id="typeBtnIncome" class="type-btn income active" data-i18n="typeIncome">আয় (+)</button>
+            <button type="button" id="typeBtnInKind" class="type-btn inkind" data-i18n="typeInKind">পণ্য দান (🌾)</button>
             <button type="button" id="typeBtnExpense" class="type-btn expense" data-i18n="typeExpense">ব্যয় (−)</button>
           </div>
         </div>
@@ -524,7 +571,7 @@
           <label class="form-label" for="entryDate" data-i18n="lblDate">তারিখ</label>
           <input type="date" id="entryDate" class="text-input" required>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="entryCategoryGroup">
           <label class="form-label" for="entryCategorySelect" data-i18n="lblCategorySelect">খাত নির্বাচন</label>
           <input type="text" id="entryCategorySelect" class="text-input" list="categorySuggestions" required autocomplete="off">
           <datalist id="categorySuggestions"></datalist>
@@ -542,7 +589,41 @@
           <input type="text" id="entryExpenseType" class="text-input" list="expenseItemsDatalist" autocomplete="off">
           <datalist id="expenseItemsDatalist"></datalist>
         </div>
-        <div class="form-group">
+        <!-- In-Kind Donation Fields (পণ্য দান) -->
+        <div id="inKindModalGroup" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="modalInKindDonor" data-i18n="lblInKindDonor">ব্যক্তি বা প্রতিষ্ঠানের নাম</label>
+            <input type="text" id="modalInKindDonor" class="text-input" list="memberNamesDatalist" placeholder="যেমন: করিম এন্টারপ্রাইজ / রাম দাস" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modalInKindItem" data-i18n="lblInKindItem">পণ্যের নাম</label>
+            <input type="text" id="modalInKindItem" class="text-input" list="inKindItemsDatalist" placeholder="যেমন: চাল, ডাল, সয়াবিন তেল" autocomplete="off">
+            <div id="inKindChipsWrap" class="cat-chips-wrap"></div>
+          </div>
+          <div class="filter-row" style="margin-bottom:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="modalInKindQty" data-i18n="lblInKindQty">পরিমাণ</label>
+              <input type="number" id="modalInKindQty" class="text-input" min="0.1" step="any" placeholder="যেমন: ২৫">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="modalInKindUnit" data-i18n="lblInKindUnit">একক</label>
+              <select id="modalInKindUnit" class="select-input">
+                <option value="কেজি">কেজি</option>
+                <option value="লিটার">লিটার</option>
+                <option value="বস্তা">বস্তা</option>
+                <option value="প্যাকেট">প্যাকেট</option>
+                <option value="ড্রাম">ড্রাম</option>
+                <option value="বোতল">বোতল</option>
+                <option value="পিস">পিস</option>
+                <option value="হালি">হালি</option>
+                <option value="ডজন">ডজন</option>
+                <option value="মণ">মণ</option>
+                <option value="অন্যান্য">অন্যান্য</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group" id="entryAmountGroup">
           <label class="form-label" for="entryAmount" data-i18n="lblAmount">টাকার পরিমাণ (৳)</label>
           <input type="number" id="entryAmount" class="text-input" min="1" step="any" required>
           <div id="numpadGrid" class="numpad-grid" aria-label="Numeric Keypad">
