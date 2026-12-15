@@ -25,17 +25,13 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 id="headerTitle" class="brand-title">রায়গড় সনাতনী সংঘ — কীর্তন ২০২৬ আয়-ব্যয় হিসাব</h1>
-            <button type="button" id="editSanghaNameBtn" class="edit-sangha-btn" title="সংঘের নাম পরিবর্তন করুন" aria-label="সংঘের নাম পরিবর্তন করুন">✏️</button>
-          </div>
-          <div class="brand-sub">
-            <span class="offline-dot"></span>
-            <span id="offlineStatusText">১০০% অফলাইন প্রস্তুত</span>
           </div>
         </div>
       </div>
 
       <div class="header-controls">
         <button type="button" id="installPwaBtn" class="pill-btn" style="display:none;" data-i18n="installApp">অ্যাপ ইনস্টল</button>
+        <button type="button" id="editSanghaNameBtn" class="edit-sangha-btn" title="সংঘের নাম পরিবর্তন করুন" aria-label="সংঘের নাম পরিবর্তন করুন">✏️</button>
         <div class="lang-switch" role="group" aria-label="Language switch">
           <button type="button" id="langBnBtn" class="lang-btn active">বাং</button>
           <button type="button" id="langEnBtn" class="lang-btn">EN</button>
@@ -126,40 +122,30 @@
 
       <!-- 1-Tap Quick Shortcuts -->
       <div class="home-shortcuts-row">
-        <button type="button" id="shortcutCounterBtn" class="shortcut-pill" data-i18n="shortcutCounter">🧮 টাকা গণনা</button>
         <button type="button" id="shortcutDuesBtn" class="shortcut-pill" data-i18n="shortcutDues">👥 সদস্য বকেয়া</button>
         <button type="button" id="shortcutInKindBtn" class="shortcut-pill" data-i18n="shortcutInKind">🌾 পণ্য দান</button>
-        <button type="button" id="shortcutWaBtn" class="shortcut-pill" data-i18n="shortcutWa">📋 রিপোর্ট কপি</button>
       </div>
 
-      <!-- Ratio Visual -->
-      <div class="panel-card">
+      <!-- Cashier Advance & Expense Settlement -->
+      <div class="panel-card" id="handlerSummaryCard">
         <div class="panel-header">
-          <h2 class="panel-title" data-i18n="ratioTitle">আয় বনাম ব্যয়ের অনুপাত</h2>
+          <h2 class="panel-title" data-i18n="handlerTitle">💵 ক্যাশ থেকে গ্রহণ ও ব্যয়ের হিসাব</h2>
+          <button type="button" id="copyHandlerWaBtn" class="pill-btn" data-i18n="btnCopyHandlerWa">📋 কপি</button>
         </div>
-        <div class="ratio-bar-track">
-          <div id="ratioIncomeBar" class="ratio-fill-income" style="width:50%"></div>
-          <div id="ratioExpenseBar" class="ratio-fill-expense" style="width:50%"></div>
+        <p class="handler-sub-note" data-i18n="handlerNote">ক্যাশিয়ারের কাছ থেকে নেওয়া টাকা ও তার ব্যয়ের বিবরণ দিলে বাকি টাকা দেবেন বা পাবেন তা দেখাবে।</p>
+        <div class="filter-bar" style="margin-bottom:8px;">
+          <div class="filter-row">
+            <input type="text" id="handlerAdvanceName" class="text-input" list="memberNamesDatalist" placeholder="ব্যক্তির নাম (যেমন: শিপু)" autocomplete="off">
+            <input type="number" id="handlerAdvanceAmt" class="text-input" min="1" placeholder="ক্যাশ থেকে গ্রহণ (৳)">
+          </div>
+          <button type="button" id="addHandlerAdvanceBtn" class="btn-outline" style="width:100%;" data-i18n="btnAddHandlerAdv">+ ক্যাশ থেকে গ্রহণ যোগ করুন</button>
         </div>
-        <div class="ratio-legend">
-          <span id="ratioIncomeLabel">মোট আয়: ৫০%</span>
-          <span id="ratioExpenseLabel">মোট ব্যয়: ৫০%</span>
-        </div>
+        <div id="handlerSummaryList"></div>
       </div>
 
-      <!-- Recent Transactions -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <h2 class="panel-title" data-i18n="recentTitle">সাম্প্রতিক লেনদেন</h2>
-          <button type="button" id="seeAllBtn" class="link-btn" data-i18n="seeAll">সকল হিসাব দেখুন →</button>
-        </div>
-        <div id="homeRecentList" class="tx-list"></div>
-      </div>
 
-      <!-- Cashier & Assistant Cashier Info Bar -->
-      <button type="button" id="homeCashierBtn" class="cashier-info-bar">
-        <span id="homeCashierText">👤 ক্যাশিয়ার ও সহকারী ক্যাশিয়ারের পরিচিতি যোগ করুন ✏️</span>
-      </button>
+
+
     </section>
 
     <!-- LEDGER VIEW -->
@@ -214,6 +200,21 @@
             <div id="repDueBalance" class="summary-amount">৳০</div>
             <div id="repDueSub" class="summary-sub">পাওনা: ৳০ | দেনা: ৳০</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Ratio Visual -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="ratioTitle">আয় বনাম ব্যয়ের অনুপাত</h2>
+        </div>
+        <div class="ratio-bar-track">
+          <div id="ratioIncomeBar" class="ratio-fill-income" style="width:50%"></div>
+          <div id="ratioExpenseBar" class="ratio-fill-expense" style="width:50%"></div>
+        </div>
+        <div class="ratio-legend">
+          <span id="ratioIncomeLabel">মোট আয়: ৫০%</span>
+          <span id="ratioExpenseLabel">মোট ব্যয়: ৫০%</span>
         </div>
       </div>
 
@@ -298,7 +299,7 @@
           <input type="text" id="newMemberNameInput" class="text-input" placeholder="নতুন সদস্যের নাম">
           <div class="filter-row">
             <input type="number" id="newMemberFixedInput" class="text-input" min="0" placeholder="নির্ধারিত (৳)">
-            <input type="number" id="newMemberPaidInput" class="text-input" min="0" placeholder="প্রদেয় / জমা (৳)">
+            <input type="number" id="newMemberPaidInput" class="text-input" min="0" placeholder="প্রাথমিক প্রদেয় (ঐচ্ছিক, নইলে আয় থেকে অটো)">
           </div>
           <button type="button" id="addMemberDueBtn" class="btn-outline" data-i18n="btnAddMember">+ সদস্য যোগ করুন</button>
         </div>
@@ -350,6 +351,15 @@
         <div id="purchasesList"></div>
       </div>
 
+      <!-- Unsettled Cash Advance Dues (Auto from Home Handler Accounts) -->
+      <div class="panel-card" id="handlerDueMirrorCard">
+        <div class="panel-header">
+          <h2 class="panel-title">💵 ক্যাশ থেকে গ্রহণ বকেয়া (ব্যক্তির নামে)</h2>
+          <span id="handlerDueTotalVal" class="due-badge due">মোট: ৳০</span>
+        </div>
+        <div id="handlerDueMirrorList"></div>
+      </div>
+
       <!-- Expense Category-wise Dues Tracker -->
       <div class="panel-card" id="expenseDuesCard">
         <div class="panel-header">
@@ -357,9 +367,12 @@
           <span id="expenseDueTotalVal" class="due-badge due">মোট: ৳০</span>
         </div>
         <div class="filter-bar" style="margin-bottom:6px;">
-          <select id="expDueCatSelect" class="select-input"></select>
           <div class="filter-row">
-            <input type="text" id="expDueDescInput" class="text-input" placeholder="বকেয়ার বিবরণ (দোকান/ব্যক্তি)">
+            <select id="expDueCatSelect" class="select-input"></select>
+            <input type="text" id="expDuePersonInput" class="text-input" list="memberNamesDatalist" placeholder="বকেয়াকারীর নাম (যে বকেয়া করেছে)" autocomplete="off">
+          </div>
+          <div class="filter-row">
+            <input type="text" id="expDueDescInput" class="text-input" placeholder="বকেয়ার বিবরণ (দোকান/মালামাল)">
             <input type="number" id="expDueAmountInput" class="text-input" min="1" placeholder="বকেয়া (৳)">
           </div>
           <div class="member-filter-row" style="margin:0;">
@@ -602,12 +615,24 @@
               <datalist id="villageNamesDatalist"></datalist>
             </div>
           </div>
+          <div style="margin-top:10px;">
+            <label class="form-label" for="entryCollectorName" data-i18n="lblCollectorName">প্রণামী আদায়কারী (ঐচ্ছিক)</label>
+            <input type="text" id="entryCollectorName" class="text-input" list="memberNamesDatalist" placeholder="যেমন: শিপু / প্রভাস" autocomplete="off">
+          </div>
         </div>
-        <!-- Expense-specific: Category Type -->
+        <!-- Expense-specific: Category Type & Spent By -->
         <div class="form-group" id="expenseTypeGroup" style="display:none;">
-          <label class="form-label" for="entryExpenseType" data-i18n="lblExpenseType">খাতের ধরন</label>
-          <input type="text" id="entryExpenseType" class="text-input" list="expenseItemsDatalist" autocomplete="off">
-          <datalist id="expenseItemsDatalist"></datalist>
+          <div class="filter-row" style="margin-bottom:0;">
+            <div>
+              <label class="form-label" for="entryExpenseType" data-i18n="lblExpenseType">খাতের ধরন</label>
+              <input type="text" id="entryExpenseType" class="text-input" list="expenseItemsDatalist" autocomplete="off">
+              <datalist id="expenseItemsDatalist"></datalist>
+            </div>
+            <div>
+              <label class="form-label" for="entrySpentBy" data-i18n="lblSpentBy">কার মাধ্যমে ব্যয় (ঐচ্ছিক)</label>
+              <input type="text" id="entrySpentBy" class="text-input" list="memberNamesDatalist" placeholder="যেমন: শিপু / প্রভাস" autocomplete="off">
+            </div>
+          </div>
         </div>
         <!-- In-Kind Donation Fields (পণ্য দান) -->
         <div id="inKindModalGroup" style="display:none;">

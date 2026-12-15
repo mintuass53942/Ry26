@@ -162,9 +162,18 @@
       categorySelectPlaceholder: 'খাত লিখুন বা তালিকা থেকে বাছুন',
       lblPersonName: 'ব্যক্তির নাম',
       lblVillageName: 'গ্রামের নাম (ঐচ্ছিক)',
+      lblCollectorName: 'প্রণামী আদায়কারী (ঐচ্ছিক)',
+      handlerTitle: '💵 ক্যাশ থেকে গ্রহণ ও ব্যয়ের হিসাব',
+      btnCopyHandlerWa: '📋 কপি',
+      handlerNote: 'ক্যাশিয়ারের কাছ থেকে নেওয়া টাকা ও তার ব্যয়ের বিবরণ দিলে বাকি টাকা দেবেন বা পাবেন তা দেখাবে।',
+      btnAddHandlerAdv: '+ ক্যাশ থেকে গ্রহণ যোগ করুন',
+      toastHandlerCopied: 'ক্যাশ গ্রহণ ও ব্যয়ের হিসাব কপি হয়েছে!',
+      collectorPlaceholder: 'যেমন: শিপু / প্রভাস',
       villagePlaceholder: 'যেমন: রায়গড় / ভাদেশ্বর',
       personPlaceholder: 'যেমন: মিন্টু দেবনাথ',
       lblExpenseType: 'খাতের ধরন',
+      lblSpentBy: 'কার মাধ্যমে ব্যয় (ঐচ্ছিক)',
+      spentByPlaceholder: 'যেমন: শিপু / প্রভাস',
       expenseTypePlaceholder: 'যেমন: মূল মঞ্চ ও লাইট ভাড়া',
       lblAmount: 'টাকার পরিমাণ (৳)',
       saveBtn: 'হিসাব সংরক্ষণ করুন',
@@ -314,9 +323,18 @@
       categorySelectPlaceholder: 'Type or choose a category',
       lblPersonName: "Person's Name",
       lblVillageName: 'Village Name (Optional)',
+      lblCollectorName: 'Collector Name (Optional)',
+      handlerTitle: '💵 Cash Advance & Expense Accounts',
+      btnCopyHandlerWa: '📋 Copy',
+      handlerNote: 'Track cash taken from Cashier, its expense breakdown, and remaining amount to return or receive.',
+      btnAddHandlerAdv: '+ Add Cash Advance',
+      toastHandlerCopied: 'Collector & Spender summary copied!',
+      collectorPlaceholder: 'e.g., Shipu / Prabhas',
       villagePlaceholder: 'e.g., Raygarh / Bhadeshwar',
       personPlaceholder: 'e.g., Mintu Debnath',
       lblExpenseType: 'Expense Type / Item',
+      lblSpentBy: 'Spent Through (Optional)',
+      spentByPlaceholder: 'e.g., Shipu / Prabhas',
       expenseTypePlaceholder: 'e.g., Main Stage & Lighting Rent',
       lblAmount: 'Amount (৳)',
       saveBtn: 'Save Entry',
@@ -1663,7 +1681,11 @@
       cashierName: typeof savedExtras.cashierName === 'string' ? savedExtras.cashierName : '',
       cashierPhone: typeof savedExtras.cashierPhone === 'string' ? savedExtras.cashierPhone : '',
       asstCashierName: typeof savedExtras.asstCashierName === 'string' ? savedExtras.asstCashierName : '',
-      asstCashierPhone: typeof savedExtras.asstCashierPhone === 'string' ? savedExtras.asstCashierPhone : ''
+      asstCashierPhone: typeof savedExtras.asstCashierPhone === 'string' ? savedExtras.asstCashierPhone : '',
+      handlerSettlements: savedExtras.handlerSettlements && typeof savedExtras.handlerSettlements === 'object' ? savedExtras.handlerSettlements : {},
+      handlerAdvances: savedExtras.handlerAdvances && typeof savedExtras.handlerAdvances === 'object' ? savedExtras.handlerAdvances : {},
+      handlerNames: savedExtras.handlerNames && typeof savedExtras.handlerNames === 'object' ? savedExtras.handlerNames : {},
+      handlerExpenses: savedExtras.handlerExpenses && typeof savedExtras.handlerExpenses === 'object' ? savedExtras.handlerExpenses : {}
     },
     deferredPrompt: null
   };
@@ -1753,7 +1775,7 @@
       if (e.type !== 'income' || e.seededMember || !isMemberPronamiCategory(e.category)) return;
       const rawName = (e.personName || e.party || '').trim();
       if (!rawName) return;
-      const key = rawName.toLowerCase();
+      const key = rawName.replace(/\s+/g, ' ').toLowerCase();
       const amt = Math.max(0, Number(e.amount) || 0);
       const prev = paidMap.get(key);
       if (prev) {
@@ -1769,7 +1791,7 @@
       if (m.manualPaid === undefined) {
         m.manualPaid = Math.max(0, Number(m.paid) || 0);
       }
-      const key = (m.name || '').trim().toLowerCase();
+      const key = (m.name || '').trim().replace(/\s+/g, ' ').toLowerCase();
       const info = paidMap.get(key);
       const ledgerPaid = info ? info.totalPaid : 0;
       m.ledgerPaid = ledgerPaid;
@@ -1812,10 +1834,19 @@
     if (item.type === 'income') {
       const base = item.personName || item.party || getCategoryLabel('income', item.category);
       const vil = (item.villageName || '').trim();
-      if (vil && !base.includes(vil)) return `${base} (${vil})`;
-      return base;
+      const col = (item.collectorName || '').trim();
+      let res = (vil && !base.includes(vil)) ? `${base} (${vil})` : base;
+      if (col && !res.includes(col)) {
+        res += state.lang === 'en' ? ` [By: ${col}]` : ` (আদায়: ${col})`;
+      }
+      return res;
     }
-    return item.expenseType || item.party || getCategoryLabel('expense', item.category);
+    const base = item.expenseType || item.party || getCategoryLabel('expense', item.category);
+    const by = (item.spentBy || '').trim();
+    if (by && !base.includes(by)) {
+      return state.lang === 'en' ? `${base} (Via: ${by})` : `${base} (মাধ্যম: ${by})`;
+    }
+    return base;
   }
 
   function escapeHtml(text) {
@@ -1847,7 +1878,6 @@
     const repTitleEl = document.querySelector('[data-i18n="reportTitle"]');
     document.getElementById('headerTitle').textContent = fullTitle;
     document.title = fullTitle;
-    document.getElementById('offlineStatusText').textContent = t.offlineReady;
     document.getElementById('langBnBtn').classList.toggle('active', state.lang === 'bn');
     document.getElementById('langEnBtn').classList.toggle('active', state.lang === 'en');
 
@@ -1867,8 +1897,12 @@
     if (personInput) personInput.placeholder = t.personPlaceholder;
     const vilInput = document.getElementById('entryVillageName');
     if (vilInput) vilInput.placeholder = t.villagePlaceholder;
+    const colInput = document.getElementById('entryCollectorName');
+    if (colInput) colInput.placeholder = t.collectorPlaceholder;
     const expTypeInput = document.getElementById('entryExpenseType');
     if (expTypeInput) expTypeInput.placeholder = t.expenseTypePlaceholder;
+    const spentByInput = document.getElementById('entrySpentBy');
+    if (spentByInput) spentByInput.placeholder = t.spentByPlaceholder;
 
     populateFilterCategories();
     renderAll();
@@ -1939,15 +1973,18 @@
         bankDep += Math.max(0, Number(b.amount) || 0);
       }
     });
-    const bal = inc - exp - bankDep;
+    const advOut = state.homeDateMode === 'all' ? getTotalUnsettledAdvance() : 0;
+    const bal = inc - exp - bankDep - advOut;
 
-    document.getElementById('homeIncomeVal').textContent = formatMoney(inc);
+    document.getElementById('homeIncomeVal').textContent = formatMoney(inc - advOut);
     document.getElementById('homeExpenseVal').textContent = formatMoney(exp);
     document.getElementById('homeBalanceVal').textContent = formatMoney(bal);
     const cashTag = state.lang === 'en' ? 'Cash in Hand' : 'হাতে নগদ';
-    document.getElementById('homeBalanceSub').textContent = bankDep > 0
-      ? `${cashTag} • ${state.lang === 'en' ? 'Bank Deposit' : 'ব্যাংকে জমা'}: ${formatMoney(bankDep)}`
-      : `${cashTag} • ${bal >= 0 ? t.surplusText : t.deficitText}`;
+    const subParts = [cashTag];
+    if (bankDep > 0) subParts.push(`${state.lang === 'en' ? 'Bank' : 'ব্যাংকে'}: ${formatMoney(bankDep)}`);
+    if (advOut !== 0) subParts.push(`${state.lang === 'en' ? 'Adv' : 'অগ্রিম হাতে'}: ${formatMoney(advOut)}`);
+    if (subParts.length === 1) subParts.push(bal >= 0 ? t.surplusText : t.deficitText);
+    document.getElementById('homeBalanceSub').textContent = subParts.join(' • ');
 
     // Home Budget Alert Banner (all 2026 expense vs budget)
     let allExp = 0;
@@ -1975,11 +2012,12 @@
     }
 
     // Home Mini Due & Bank Strip
-    let mDue = 0, sDue = 0, eDue = 0;
+    let mDue = 0, sDue = 0, eDue = 0, advDue = 0;
     (state.extras.memberDues || []).forEach((m) => { mDue += Math.max(0, (Number(m.fixed) || 0) - (Number(m.paid) || 0)); });
     (state.extras.purchases || []).forEach((p) => { sDue += Math.max(0, (Number(p.fixed) || 0) - (Number(p.paid) || 0)); });
     (state.extras.expenseDues || []).forEach((d) => { eDue += Math.max(0, Number(d.amount) || 0); });
-    const recDue = mDue + sDue;
+    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDue += r.balance; });
+    const recDue = mDue + sDue + advDue;
     const hDueVal = document.getElementById('homeMiniDueVal');
     const hDueSub = document.getElementById('homeMiniDueSub');
     if (hDueVal) hDueVal.textContent = formatMoney(recDue - eDue);
@@ -2013,33 +2051,8 @@
     document.getElementById('ratioIncomeLabel').textContent = `${t.totalIncome}: ${toDigits(incPct)}%`;
     document.getElementById('ratioExpenseLabel').textContent = `${t.totalExpense}: ${toDigits(expPct)}%`;
 
-    const recent = [...list].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
-    const recentContainer = document.getElementById('homeRecentList');
-    if (recent.length === 0) {
-      recentContainer.innerHTML = `<div class="empty-state">${escapeHtml(t.noEntries)}</div>`;
-    } else {
-      recentContainer.innerHTML = recent.map(renderTxItem).join('');
-    }
 
-    const cTxtEl = document.getElementById('homeCashierText');
-    if (cTxtEl) {
-      const cName = (state.extras.cashierName || '').trim();
-      const cPhone = (state.extras.cashierPhone || '').trim();
-      const aName = (state.extras.asstCashierName || '').trim();
-      const aPhone = (state.extras.asstCashierPhone || '').trim();
-      const parts = [];
-      if (cName) {
-        parts.push(`${state.lang === 'en' ? 'Cashier' : 'ক্যাশিয়ার'}: ${cName}${cPhone ? ' (' + cPhone + ')' : ''}`);
-      }
-      if (aName) {
-        parts.push(`${state.lang === 'en' ? 'Asst. Cashier' : 'সহকারী ক্যাশিয়ার'}: ${aName}${aPhone ? ' (' + aPhone + ')' : ''}`);
-      }
-      cTxtEl.textContent = parts.length
-        ? `👤 ${parts.join('  •  ')} ✏️`
-        : (state.lang === 'en'
-          ? '👤 Add Cashier & Assistant Cashier details ✏️'
-          : '👤 ক্যাশিয়ার ও সহকারী ক্যাশিয়ারের পরিচিতি যোগ করুন ✏️');
-    }
+    renderHandlerAccounts();
   }
 
   function populateFilterCategories() {
@@ -2098,13 +2111,24 @@
           });
         }
       });
+      getHandlerAccounts().forEach((r) => {
+        if (r.balance > 0) {
+          dueItems.push({
+            kind: 'receivable',
+            badge: state.lang === 'en' ? 'Cash Advance Due' : 'ক্যাশ অগ্রিম বকেয়া',
+            title: r.name,
+            meta: `${state.lang === 'en' ? 'Taken' : 'গ্রহণ'}: ${formatMoney(r.advance)} | ${state.lang === 'en' ? 'Spent' : 'ব্যয়'}: ${formatMoney(r.spent)} | ${state.lang === 'en' ? 'Returned' : 'জমা'}: ${formatMoney(r.handedOver)}`,
+            amount: r.balance
+          });
+        }
+      });
       (state.extras.expenseDues || []).forEach((d) => {
         const du = Math.max(0, Number(d.amount) || 0);
         if (du > 0) {
           dueItems.push({
             kind: 'payable',
             badge: getCategoryLabel('expense', d.category),
-            title: d.desc,
+            title: d.personName ? `${d.personName} — ${d.desc}` : d.desc,
             meta: state.lang === 'en' ? 'Expense Payable' : 'ব্যয়ের বকেয়া (দেনা)',
             amount: du
           });
@@ -2294,7 +2318,8 @@
     });
     const bkOpen = Math.max(0, Number(state.extras.bankOpening) || 0);
     const bkBal = bkOpen + bkDepAll - bkWdrAll;
-    const cashBal = inc - exp - bkDepAll;
+    const advOutAll = getTotalUnsettledAdvance();
+    const cashBal = inc - exp - bkDepAll - advOutAll;
 
     // Member Dues
     let mFixed = 0, mPaid = 0, mDue = 0;
@@ -2323,11 +2348,15 @@
     const eLines = [];
     (state.extras.expenseDues || []).forEach((d, i) => {
       const a = Math.max(0, Number(d.amount) || 0);
+      if (a <= 0) return;
       eDue += a;
-      eLines.push(`   • ${toDigits(i + 1)}. [${getCategoryLabel('expense', d.category)}] ${d.desc} — ${formatMoney(a)}`);
+      const who = d.personName ? ` (${d.personName})` : '';
+      eLines.push(`   • ${toDigits(i + 1)}. [${getCategoryLabel('expense', d.category)}]${who} ${d.desc} — ${formatMoney(a)}`);
     });
 
-    const recDue = mDue + sDue;
+    let advDueWa = 0;
+    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueWa += r.balance; });
+    const recDue = mDue + sDue + advDueWa;
     const netDue = recDue - eDue;
 
     // Budget & Emergency Fund
@@ -2367,7 +2396,7 @@
       `*খাতভিত্তিক আয়, ব্যয় ও বকেয়ার সম্পূর্ণ প্রতিবেদন*`,
       `📅 ${scopeLabel}`,
       `──────────────────`,
-      `📥 *আয়ের বিবরণ (মোট: ${formatMoney(inc)})*`,
+      `📥 *আয়ের বিবরণ (মোট: ${formatMoney(inc - advOutAll)})*`,
       ...formatGroups(incGroups, '• কোনো আয়ের হিসাব নেই'),
       ``,
       `📤 *ব্যয়ের বিবরণ (মোট: ${formatMoney(exp)})*`,
@@ -2548,7 +2577,7 @@
     }
 
     const lblFixed = state.lang === 'en' ? 'Fixed (৳)' : 'নির্ধারিত (৳)';
-    const lblPaid = state.lang === 'en' ? 'Paid (৳)' : 'প্রদেয় (৳)';
+    const lblPaid = state.lang === 'en' ? 'Paid (Auto ৳)' : 'প্রদেয় (অটো ৳)';
 
     listEl.innerHTML = items.map((m, idx) => {
       const fx = Math.max(0, Number(m.fixed) || 0);
@@ -2578,7 +2607,7 @@
             </div>
             <div>
               <label class="member-mini-label">${escapeHtml(lblPaid)}</label>
-              <input type="number" min="0" class="member-mini-input" data-member-field="paid" data-member-id="${escapeHtml(m.id)}" value="${pd || ''}" placeholder="0">
+              <input type="text" class="member-mini-input auto-readonly" value="${escapeHtml(formatMoney(pd))}" readonly tabindex="-1" title="আয়ের হিসাব থেকে স্বয়ংক্রিয়ভাবে আপডেট হয়">
             </div>
             <div class="due-badge ${badgeClass}" data-member-badge="${escapeHtml(m.id)}">${escapeHtml(badgeText)}</div>
           </div>
@@ -2676,6 +2705,7 @@
             </div>
             <div class="due-badge ${badgeClass}" data-purchase-badge="${escapeHtml(p.id)}">${escapeHtml(badgeText)}</div>
           </div>
+          ${pd > 0 ? `<div class="purchase-inc-tag">📥 ${escapeHtml(formatMoney(pd))} আয়ের ঘরে যুক্ত ✓</div>` : ''}
         </div>
       `;
     }).join('');
@@ -2785,20 +2815,38 @@
     }
     wrap.innerHTML = list.map((d) => {
       const catLabel = getCategoryLabel('expense', d.category);
+      const rem = Math.max(0, Number(d.amount) || 0);
+      const pays = Array.isArray(d.payments) ? d.payments : [];
+      const payHistoryHtml = pays.length
+        ? `<div class="expdue-pay-history">পরিশোধিত: ${pays.map((p) => `${escapeHtml(p.desc || 'পরিশোধ')} (${escapeHtml(formatMoney(p.amount))})`).join(', ')}</div>`
+        : '';
+      const payRowHtml = rem > 0 ? `
+        <div class="expdue-pay-row">
+          <input type="text" class="text-input" data-pay-expdue-desc="${escapeHtml(d.id)}" placeholder="পরিশোধের বিবরণ (যেমন: নগদ প্রদান)">
+          <input type="number" min="1" max="${rem}" class="text-input" data-pay-expdue-amt="${escapeHtml(d.id)}" placeholder="পরিমাণ (৳)">
+          <button type="button" class="btn-outline expdue-pay-btn" data-pay-expdue-btn="${escapeHtml(d.id)}">💳 বিবরণসহ পরিশোধ করুন (আয় থেকে কমবে)</button>
+        </div>
+      ` : '';
       return `
-        <div class="tx-item expense" style="margin-top:8px;">
-          <div class="tx-left">
-            <div class="tx-top-meta">
-              <span class="tx-badge expense">${escapeHtml(catLabel)}</span>
+        <div class="tx-item expense" style="margin-top:8px;flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div class="tx-left">
+              <div class="tx-top-meta">
+                <span class="tx-badge expense">${escapeHtml(catLabel)}</span>
+                ${d.personName ? `<span class="expdue-person-tag">👤 ${escapeHtml(d.personName)}</span>` : ''}
+                ${rem === 0 ? `<span class="due-badge paid">পরিশোধিত ✓</span>` : ''}
+              </div>
+              <div class="tx-party">${escapeHtml(d.desc)}</div>
+              ${payHistoryHtml}
             </div>
-            <div class="tx-party">${escapeHtml(d.desc)}</div>
-          </div>
-          <div class="tx-right">
-            <div class="tx-amount expense">${escapeHtml(formatMoney(d.amount))}</div>
-            <div class="tx-actions">
-              <button type="button" class="mini-btn danger" data-del-expdue="${escapeHtml(d.id)}">${escapeHtml(t.deleteBtn)}</button>
+            <div class="tx-right">
+              <div class="tx-amount ${rem > 0 ? 'expense' : 'income'}">${escapeHtml(formatMoney(rem))}</div>
+              <div class="tx-actions">
+                <button type="button" class="mini-btn danger" data-del-expdue="${escapeHtml(d.id)}">${escapeHtml(t.deleteBtn)}</button>
+              </div>
             </div>
           </div>
+          ${payRowHtml}
         </div>
       `;
     }).join('');
@@ -2871,6 +2919,130 @@
     `).join('');
   }
 
+  function getHandlerAccounts() {
+    const namesMap = state.extras.handlerNames || {};
+    const advances = state.extras.handlerAdvances || {};
+    const settlements = state.extras.handlerSettlements || {};
+    const expensesMap = state.extras.handlerExpenses || {};
+    const keys = new Set([
+      ...Object.keys(advances).filter((k) => (Number(advances[k]) || 0) > 0),
+      ...Object.keys(settlements).filter((k) => (Number(settlements[k]) || 0) > 0),
+      ...Object.keys(expensesMap).filter((k) => Array.isArray(expensesMap[k]) && expensesMap[k].length > 0)
+    ]);
+    return Array.from(keys).map((key) => {
+      const advance = Math.max(0, Number(advances[key]) || 0);
+      const handedOver = Math.max(0, Number(settlements[key]) || 0);
+      const items = Array.isArray(expensesMap[key]) ? expensesMap[key] : [];
+      const spent = items.reduce((s, it) => s + Math.max(0, Number(it.amount) || 0), 0);
+      const balance = advance - spent - handedOver;
+      return {
+        key,
+        name: namesMap[key] || key,
+        advance,
+        items,
+        spent,
+        handedOver,
+        balance
+      };
+    }).sort((a, b) => (b.advance + b.spent) - (a.advance + a.spent));
+  }
+
+  function getTotalUnsettledAdvance() {
+    return getHandlerAccounts().reduce((s, r) => s + (Number(r.balance) || 0), 0);
+  }
+
+  function renderHandlerDueMirror() {
+    const wrap = document.getElementById('handlerDueMirrorList');
+    const totEl = document.getElementById('handlerDueTotalVal');
+    const rows = getHandlerAccounts().filter((r) => r.balance > 0);
+    const total = rows.reduce((s, r) => s + r.balance, 0);
+    if (totEl) totEl.textContent = (state.lang === 'en' ? 'Total: ' : 'মোট: ') + formatMoney(total);
+    if (!wrap) return;
+    if (!rows.length) {
+      wrap.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(state.lang === 'en' ? 'No unsettled cash advance dues.' : 'ক্যাশ থেকে নেওয়া টাকার কোনো বকেয়া নেই।')}</div>`;
+      return;
+    }
+    wrap.innerHTML = rows.map((r) => `
+      <div class="tx-item income" style="margin-top:8px;">
+        <div class="tx-left">
+          <div class="tx-top-meta">
+            <span class="tx-badge income">ক্যাশ অগ্রিম বকেয়া</span>
+          </div>
+          <div class="tx-party">${escapeHtml(r.name)}</div>
+          <div class="tx-date">গ্রহণ: ${escapeHtml(formatMoney(r.advance))} | ব্যয়: ${escapeHtml(formatMoney(r.spent))} | জমা: ${escapeHtml(formatMoney(r.handedOver))}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount expense">${escapeHtml(formatMoney(r.balance))}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderHandlerAccounts() {
+    renderHandlerDueMirror();
+    const wrap = document.getElementById('handlerSummaryList');
+    if (!wrap) return;
+    const rows = getHandlerAccounts();
+    if (!rows.length) {
+      wrap.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(state.lang === 'en' ? 'No cash advance entries yet.' : 'এখনো ক্যাশ থেকে গ্রহণের কোনো হিসাব যোগ করা হয়নি।')}</div>`;
+      return;
+    }
+    wrap.innerHTML = rows.map((r) => {
+      let badgeCls = 'paid';
+      let badgeTxt = state.lang === 'en' ? 'Settled (৳0)' : 'মিলেছে (৳০)';
+      if (r.balance > 0) {
+        badgeCls = 'due';
+        badgeTxt = (state.lang === 'en' ? 'Due (Return): ' : 'বকেয়া (দেবেন): ') + formatMoney(r.balance);
+      } else if (r.balance < 0) {
+        badgeCls = 'unset';
+        badgeTxt = (state.lang === 'en' ? 'Receivable: ' : 'ক্যাশিয়ার থেকে পাবেন: ') + formatMoney(Math.abs(r.balance));
+      }
+      const itemsHtml = r.items.length
+        ? `<div class="adv-exp-list">${r.items.map((it, idx) => `
+            <div class="adv-exp-row">
+              <span>${toDigits(idx + 1)}. ${escapeHtml(it.desc)}</span>
+              <span style="display:flex;align-items:center;gap:6px;">
+                <strong style="color:#e11d48;">${escapeHtml(formatMoney(it.amount))}</strong>
+                <button type="button" class="mini-btn danger" style="padding:2px 6px;font-size:0.7rem;" data-del-adv-exp="${escapeHtml(r.key)}" data-adv-exp-id="${escapeHtml(it.id)}">✕</button>
+              </span>
+            </div>`).join('')}</div>`
+        : '';
+      return `
+        <div class="handler-item">
+          <div class="handler-head">
+            <span class="handler-name">👤 ${escapeHtml(r.name)}</span>
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span class="due-badge ${badgeCls}" data-handler-badge="${escapeHtml(r.key)}">${escapeHtml(badgeTxt)}</span>
+              <button type="button" class="mini-btn danger" style="padding:3px 7px;font-size:0.7rem;" data-del-handler="${escapeHtml(r.key)}">✕</button>
+            </span>
+          </div>
+          <div class="handler-stats-grid">
+            <div>
+              <label class="member-mini-label">${escapeHtml(state.lang === 'en' ? 'Cash Taken (৳)' : 'ক্যাশ থেকে গ্রহণ (৳)')}</label>
+              <input type="number" min="0" class="member-mini-input" data-handler-advance="${escapeHtml(r.key)}" value="${r.advance || ''}" placeholder="0">
+            </div>
+            <div>
+              <label class="member-mini-label">${escapeHtml(state.lang === 'en' ? 'Returned to Cashier (৳)' : 'ক্যাশিয়ারকে জমা (৳)')}</label>
+              <input type="number" min="0" class="member-mini-input" data-handler-settle="${escapeHtml(r.key)}" value="${r.handedOver || ''}" placeholder="0">
+            </div>
+          </div>
+          <div style="font-size:0.74rem;font-weight:700;color:#475569;margin-top:6px;">
+            ${escapeHtml(state.lang === 'en' ? 'Total Spent:' : 'মোট ব্যয়:')} <span style="color:#e11d48;">${escapeHtml(formatMoney(r.spent))}</span>
+          </div>
+          ${itemsHtml}
+          <div class="adv-exp-add-row">
+            <select class="member-mini-input adv-exp-cat" data-adv-exp-cat="${escapeHtml(r.key)}">
+              ${CATEGORIES.expense.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(state.lang === 'en' ? c.en : c.bn)}</option>`).join('')}
+            </select>
+            <input type="text" class="member-mini-input" data-adv-exp-desc="${escapeHtml(r.key)}" placeholder="ব্যয়ের বিবরণ">
+            <input type="number" min="1" class="member-mini-input" data-adv-exp-amt="${escapeHtml(r.key)}" placeholder="টাকা (৳)">
+            <button type="button" class="mini-btn adv-exp-btn" style="background:#059669;color:#fff;border-color:#059669;padding:7px;" data-add-adv-exp="${escapeHtml(r.key)}">+ ব্যয় যোগ (ব্যয়ের খাতে স্বয়ংক্রিয় যুক্ত হবে)</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderReports() {
     let inc = 0;
     let exp = 0;
@@ -2882,9 +3054,9 @@
     (state.extras.bankTxs || []).forEach((b) => {
       if (b.type === 'deposit') bankDepAll += Math.max(0, Number(b.amount) || 0);
     });
-    document.getElementById('repIncome').textContent = formatMoney(inc);
+    document.getElementById('repIncome').textContent = formatMoney(inc - getTotalUnsettledAdvance());
     document.getElementById('repExpense').textContent = formatMoney(exp);
-    document.getElementById('repBalance').textContent = formatMoney(inc - exp - bankDepAll);
+    document.getElementById('repBalance').textContent = formatMoney(inc - exp - bankDepAll - getTotalUnsettledAdvance());
 
     let memberDue = 0;
     (state.extras.memberDues || []).forEach((m) => {
@@ -2898,7 +3070,9 @@
     (state.extras.expenseDues || []).forEach((d) => {
       expDue += Math.max(0, Number(d.amount) || 0);
     });
-    const receivableDue = memberDue + saleDue;
+    let advDueRep = 0;
+    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueRep += r.balance; });
+    const receivableDue = memberDue + saleDue + advDueRep;
     const netDue = receivableDue - expDue;
     const repDueEl = document.getElementById('repDueBalance');
     const repDueSubEl = document.getElementById('repDueSub');
@@ -2917,6 +3091,7 @@
     renderExpenseDues();
     renderBankTxs();
     renderInKindDonations();
+    renderHandlerAccounts();
 
     const waAllBtn = document.getElementById('waFilterAll');
     const waTodayBtn = document.getElementById('waFilterToday');
@@ -3028,7 +3203,7 @@
     (state.extras.bankTxs || []).forEach((b) => {
       if (b.type === 'deposit') bkDep += Math.max(0, Number(b.amount) || 0);
     });
-    const expectedCash = incAll - expAll - bkDep;
+    const expectedCash = incAll - expAll - bkDep - getTotalUnsettledAdvance();
     const diff = grandTotal - expectedCash;
 
     const expEl = document.getElementById('counterExpectedCash');
@@ -3227,7 +3402,9 @@
       document.getElementById('entryDate').value = existing.date;
       document.getElementById('entryPersonName').value = existing.personName || existing.party || '';
       const vilEl = document.getElementById('entryVillageName'); if (vilEl) vilEl.value = existing.villageName || '';
+      const colEl = document.getElementById('entryCollectorName'); if (colEl) colEl.value = existing.collectorName || '';
       document.getElementById('entryExpenseType').value = existing.expenseType || existing.party || '';
+      const sbEl = document.getElementById('entrySpentBy'); if (sbEl) sbEl.value = existing.spentBy || '';
       document.getElementById('entryAmount').value = existing.amount;
       updateModalFieldsForType(existing.type, existing.category);
     } else {
@@ -3236,7 +3413,9 @@
       document.getElementById('entryDate').value = getTodayISO();
       document.getElementById('entryPersonName').value = '';
       const vilEl = document.getElementById('entryVillageName'); if (vilEl) vilEl.value = '';
+      const colEl = document.getElementById('entryCollectorName'); if (colEl) colEl.value = '';
       document.getElementById('entryExpenseType').value = '';
+      const sbEl = document.getElementById('entrySpentBy'); if (sbEl) sbEl.value = '';
       document.getElementById('entryAmount').value = '';
       const ikDonor = document.getElementById('modalInKindDonor');
       const ikItem = document.getElementById('modalInKindItem');
@@ -3292,15 +3471,13 @@
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
-    document.getElementById('seeAllBtn').addEventListener('click', () => switchTab('ledger'));
 
     document.getElementById('homeMiniDueBtn').addEventListener('click', () => switchTab('reports', 'dues'));
     document.getElementById('homeMiniBankBtn').addEventListener('click', () => switchTab('reports', 'bank'));
-    document.getElementById('shortcutCounterBtn').addEventListener('click', () => switchTab('counter'));
-    document.getElementById('shortcutDuesBtn').addEventListener('click', () => switchTab('reports', 'dues'));
+    const scDuesBtn = document.getElementById('shortcutDuesBtn');
+    if (scDuesBtn) scDuesBtn.addEventListener('click', () => switchTab('reports', 'dues'));
     const ikShortBtn = document.getElementById('shortcutInKindBtn');
     if (ikShortBtn) ikShortBtn.addEventListener('click', () => switchTab('reports', 'inkind'));
-    document.getElementById('shortcutWaBtn').addEventListener('click', () => switchTab('reports', 'export'));
     document.querySelectorAll('.rep-subtab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchRepSubTab(btn.getAttribute('data-rep-sub')));
     });
@@ -3400,7 +3577,9 @@
       const category = document.getElementById('entryCategorySelect').value.trim();
       const personName = document.getElementById('entryPersonName').value.trim();
       const villageName = (document.getElementById('entryVillageName')?.value || '').trim();
+      const collectorName = (document.getElementById('entryCollectorName')?.value || '').trim();
       const expenseType = document.getElementById('entryExpenseType').value.trim();
+      const spentBy = (document.getElementById('entrySpentBy')?.value || '').trim();
       const amount = Number(document.getElementById('entryAmount').value);
 
       if (state.formType === 'income' && (!personName || !Number.isFinite(amount) || amount <= 0)) {
@@ -3418,7 +3597,9 @@
         category,
         personName: state.formType === 'income' ? personName : '',
         villageName: state.formType === 'income' ? villageName : '',
+        collectorName: state.formType === 'income' ? collectorName : '',
         expenseType: state.formType === 'expense' ? expenseType : '',
+        spentBy: state.formType === 'expense' ? spentBy : '',
         amount
       };
 
@@ -3496,7 +3677,6 @@
       document.getElementById('sanghaNameModal').classList.remove('open');
     };
     document.getElementById('editSanghaNameBtn').addEventListener('click', openSanghaModal);
-    document.getElementById('homeCashierBtn').addEventListener('click', openSanghaModal);
     document.getElementById('closeSanghaModalBtn').addEventListener('click', closeSanghaModal);
     document.getElementById('cancelSanghaModalBtn').addEventListener('click', closeSanghaModal);
     document.getElementById('sanghaNameModal').addEventListener('click', (e) => {
@@ -3736,8 +3916,23 @@
       let incAll = 0, expAll = 0, bkDep = 0;
       state.entries.forEach((en) => { if (en.type === 'income') incAll += Number(en.amount) || 0; else expAll += Number(en.amount) || 0; });
       (state.extras.bankTxs || []).forEach((b) => { if (b.type === 'deposit') bkDep += Math.max(0, Number(b.amount) || 0); });
-      document.getElementById('repIncome').textContent = formatMoney(incAll);
-      document.getElementById('repBalance').textContent = formatMoney(incAll - expAll - bkDep);
+      const advOutL = getTotalUnsettledAdvance();
+      document.getElementById('repIncome').textContent = formatMoney(incAll - advOutL);
+      document.getElementById('repBalance').textContent = formatMoney(incAll - expAll - bkDep - advOutL);
+      let mDueL = 0, sDueL = 0, eDueL = 0, advDueL = 0;
+      (state.extras.memberDues || []).forEach((m) => { mDueL += Math.max(0, (Number(m.fixed) || 0) - (Number(m.paid) || 0)); });
+      (state.extras.purchases || []).forEach((p) => { sDueL += Math.max(0, (Number(p.fixed) || 0) - (Number(p.paid) || 0)); });
+      (state.extras.expenseDues || []).forEach((d) => { eDueL += Math.max(0, Number(d.amount) || 0); });
+      getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueL += r.balance; });
+      const recDueL = mDueL + sDueL + advDueL;
+      const repDueEl = document.getElementById('repDueBalance');
+      const repDueSubEl = document.getElementById('repDueSub');
+      if (repDueEl) repDueEl.textContent = formatMoney(recDueL - eDueL);
+      if (repDueSubEl) {
+        repDueSubEl.textContent = state.lang === 'en'
+          ? `Receivable: ${formatMoney(recDueL)} | Payable: ${formatMoney(eDueL)}`
+          : `পাওনা: ${formatMoney(recDueL)} | দেনা: ${formatMoney(eDueL)}`;
+      }
       const badge = document.querySelector(`[data-purchase-badge="${pid}"]`);
       if (badge) {
         const fx = Math.max(0, Number(item.fixed) || 0);
@@ -3888,6 +4083,7 @@
 
     document.getElementById('addExpDueBtn').addEventListener('click', () => {
       const category = document.getElementById('expDueCatSelect').value;
+      const personName = (document.getElementById('expDuePersonInput')?.value || '').trim();
       const desc = document.getElementById('expDueDescInput').value.trim();
       const amount = Number(document.getElementById('expDueAmountInput').value);
       if (!desc || !Number.isFinite(amount) || amount <= 0) {
@@ -3895,21 +4091,56 @@
         return;
       }
       if (!Array.isArray(state.extras.expenseDues)) state.extras.expenseDues = [];
-      state.extras.expenseDues.unshift({ id: 'ed_' + Date.now(), category, desc, amount });
+      state.extras.expenseDues.unshift({ id: 'ed_' + Date.now(), category, personName, desc, amount, payments: [] });
       writeStorage(EXTRAS_KEY, state.extras);
+      if (document.getElementById('expDuePersonInput')) document.getElementById('expDuePersonInput').value = '';
       document.getElementById('expDueDescInput').value = '';
       document.getElementById('expDueAmountInput').value = '';
-      renderExpenseDues();
+      renderAll();
       showToast(I18N[state.lang].toastSaved);
     });
 
     document.getElementById('expenseDuesList').addEventListener('click', (e) => {
+      const payBtn = e.target.closest('[data-pay-expdue-btn]');
+      if (payBtn) {
+        const edid = payBtn.getAttribute('data-pay-expdue-btn');
+        const dueItem = (state.extras.expenseDues || []).find((d) => d.id === edid);
+        if (!dueItem) return;
+        const descInp = document.querySelector(`[data-pay-expdue-desc="${edid}"]`);
+        const amtInp = document.querySelector(`[data-pay-expdue-amt="${edid}"]`);
+        const payDesc = (descInp?.value || '').trim();
+        const payAmt = Number(amtInp?.value);
+        const rem = Math.max(0, Number(dueItem.amount) || 0);
+        if (!Number.isFinite(payAmt) || payAmt <= 0 || payAmt > rem) {
+          showToast(state.lang === 'en' ? 'Enter a valid amount up to remaining due' : 'বকেয়ার সমান বা কম সঠিক পরিমাণ লিখুন');
+          return;
+        }
+        dueItem.amount = Math.max(0, rem - payAmt);
+        if (!Array.isArray(dueItem.payments)) dueItem.payments = [];
+        dueItem.payments.push({ id: 'edp_' + Date.now(), date: getTodayISO(), desc: payDesc || 'বকেয়া পরিশোধ', amount: payAmt });
+        state.entries.unshift({
+          id: 'tx_' + Date.now() + '_edp',
+          type: 'expense',
+          date: getTodayISO(),
+          category: dueItem.category,
+          personName: dueItem.personName || '',
+          expenseType: payDesc ? `${dueItem.desc} — ${payDesc}` : `${dueItem.desc} (বকেয়া পরিশোধ)`,
+          spentBy: dueItem.personName || '',
+          amount: payAmt,
+          linkedExpDueId: dueItem.id
+        });
+        writeStorage(STORAGE_KEY, state.entries);
+        writeStorage(EXTRAS_KEY, state.extras);
+        renderAll();
+        showToast(state.lang === 'en' ? 'Due paid & deducted from balance' : 'বকেয়া পরিশোধ হয়েছে ও স্থিতি থেকে কমেছে');
+        return;
+      }
       const btn = e.target.closest('[data-del-expdue]');
       if (!btn) return;
       const edid = btn.getAttribute('data-del-expdue');
       state.extras.expenseDues = (state.extras.expenseDues || []).filter((d) => d.id !== edid);
       writeStorage(EXTRAS_KEY, state.extras);
-      renderExpenseDues();
+      renderAll();
     });
 
     document.getElementById('copyExpDueWaBtn').addEventListener('click', async () => {
@@ -3917,8 +4148,10 @@
       const lines = [`*${getSanghaName()} — ${getEventTitle()}*`, '*ব্যয়ের খাতভিত্তিক বকেয়া তালিকা*', '──────────────────'];
       (state.extras.expenseDues || []).forEach((d, i) => {
         const amt = Math.max(0, Number(d.amount) || 0);
+        if (amt <= 0) return;
         total += amt;
-        lines.push(`${toDigits(i + 1)}. [${getCategoryLabel('expense', d.category)}] ${d.desc} — ${formatMoney(amt)}`);
+        const who = d.personName ? ` (${d.personName})` : '';
+        lines.push(`${toDigits(i + 1)}. [${getCategoryLabel('expense', d.category)}]${who} ${d.desc} — ${formatMoney(amt)}`);
       });
       lines.push('──────────────────');
       lines.push(`*মোট ব্যয় বকেয়া: ${formatMoney(total)}*`);
@@ -3992,6 +4225,145 @@
         lines.push('*মোট পণ্যের বিবরণ:* ' + Array.from(sumMap.values()).map((x) => `${x.item}: ${toDigits(x.total)} ${x.unit}`).join(' | '));
       }
       fallbackCopy(lines.join('\n'), () => showToast(I18N[state.lang].toastInKindCopied));
+    });
+
+    document.getElementById('addHandlerAdvanceBtn').addEventListener('click', () => {
+      const rawName = document.getElementById('handlerAdvanceName').value.trim();
+      const amt = Number(document.getElementById('handlerAdvanceAmt').value);
+      if (!rawName || !Number.isFinite(amt) || amt <= 0) {
+        showToast(I18N[state.lang].toastInvalidIncome);
+        return;
+      }
+      const key = rawName.toLowerCase();
+      if (!state.extras.handlerAdvances || typeof state.extras.handlerAdvances !== 'object') state.extras.handlerAdvances = {};
+      if (!state.extras.handlerNames || typeof state.extras.handlerNames !== 'object') state.extras.handlerNames = {};
+      state.extras.handlerNames[key] = state.extras.handlerNames[key] || rawName;
+      state.extras.handlerAdvances[key] = (Number(state.extras.handlerAdvances[key]) || 0) + amt;
+      writeStorage(EXTRAS_KEY, state.extras);
+      document.getElementById('handlerAdvanceName').value = '';
+      document.getElementById('handlerAdvanceAmt').value = '';
+      renderAll();
+      showToast(I18N[state.lang].toastSaved);
+    });
+
+    document.getElementById('handlerSummaryList').addEventListener('input', (e) => {
+      const settleInp = e.target.closest('[data-handler-settle]');
+      const advInp = e.target.closest('[data-handler-advance]');
+      const inp = settleInp || advInp;
+      if (!inp) return;
+      const key = inp.getAttribute(settleInp ? 'data-handler-settle' : 'data-handler-advance');
+      const val = Math.max(0, Number(inp.value) || 0);
+      if (settleInp) {
+        if (!state.extras.handlerSettlements || typeof state.extras.handlerSettlements !== 'object') state.extras.handlerSettlements = {};
+        state.extras.handlerSettlements[key] = val;
+      } else {
+        if (!state.extras.handlerAdvances || typeof state.extras.handlerAdvances !== 'object') state.extras.handlerAdvances = {};
+        state.extras.handlerAdvances[key] = val;
+      }
+      writeStorage(EXTRAS_KEY, state.extras);
+      renderHome();
+      renderCounter();
+      const row = getHandlerAccounts().find((r) => r.key === key);
+      const badge = document.querySelector(`[data-handler-badge="${key}"]`);
+      if (row && badge) {
+        if (row.balance > 0) {
+          badge.className = 'due-badge due';
+          badge.textContent = (state.lang === 'en' ? 'Return: ' : 'ক্যাশিয়ারকে দেবেন: ') + formatMoney(row.balance);
+        } else if (row.balance < 0) {
+          badge.className = 'due-badge unset';
+          badge.textContent = (state.lang === 'en' ? 'Receivable: ' : 'ক্যাশিয়ার থেকে পাবেন: ') + formatMoney(Math.abs(row.balance));
+        } else {
+          badge.className = 'due-badge paid';
+          badge.textContent = state.lang === 'en' ? 'Settled (৳0)' : 'মিলেছে (৳০)';
+        }
+      }
+    });
+
+    document.getElementById('handlerSummaryList').addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-add-adv-exp]');
+      if (addBtn) {
+        const key = addBtn.getAttribute('data-add-adv-exp');
+        const catSel = document.querySelector(`[data-adv-exp-cat="${key}"]`);
+        const descInp = document.querySelector(`[data-adv-exp-desc="${key}"]`);
+        const amtInp = document.querySelector(`[data-adv-exp-amt="${key}"]`);
+        const category = (catSel?.value || 'exp_other').trim();
+        const desc = (descInp?.value || '').trim();
+        const amount = Number(amtInp?.value);
+        if (!desc || !Number.isFinite(amount) || amount <= 0) {
+          showToast(I18N[state.lang].toastInvalidExpense);
+          return;
+        }
+        const personName = (state.extras.handlerNames && state.extras.handlerNames[key]) || key;
+        const linkedEntryId = 'tx_' + Date.now() + '_adv';
+        state.entries.unshift({
+          id: linkedEntryId,
+          type: 'expense',
+          date: getTodayISO(),
+          category,
+          personName: '',
+          expenseType: desc,
+          spentBy: personName,
+          amount,
+          linkedHandlerKey: key
+        });
+        if (!state.extras.handlerExpenses || typeof state.extras.handlerExpenses !== 'object') state.extras.handlerExpenses = {};
+        if (!Array.isArray(state.extras.handlerExpenses[key])) state.extras.handlerExpenses[key] = [];
+        state.extras.handlerExpenses[key].push({ id: 'he_' + Date.now(), category, desc, amount, linkedEntryId });
+        writeStorage(STORAGE_KEY, state.entries);
+        writeStorage(EXTRAS_KEY, state.extras);
+        renderAll();
+        showToast(I18N[state.lang].toastSaved);
+        return;
+      }
+      const delExpBtn = e.target.closest('[data-del-adv-exp]');
+      if (delExpBtn) {
+        const key = delExpBtn.getAttribute('data-del-adv-exp');
+        const expId = delExpBtn.getAttribute('data-adv-exp-id');
+        if (state.extras.handlerExpenses && Array.isArray(state.extras.handlerExpenses[key])) {
+          const target = state.extras.handlerExpenses[key].find((it) => it.id === expId);
+          if (target && target.linkedEntryId) {
+            state.entries = state.entries.filter((en) => en.id !== target.linkedEntryId);
+            writeStorage(STORAGE_KEY, state.entries);
+          }
+          state.extras.handlerExpenses[key] = state.extras.handlerExpenses[key].filter((it) => it.id !== expId);
+          writeStorage(EXTRAS_KEY, state.extras);
+          renderAll();
+        }
+        return;
+      }
+      const delPersonBtn = e.target.closest('[data-del-handler]');
+      if (delPersonBtn) {
+        const key = delPersonBtn.getAttribute('data-del-handler');
+        if (state.extras.handlerExpenses && Array.isArray(state.extras.handlerExpenses[key])) {
+          const linkedIds = new Set(state.extras.handlerExpenses[key].map((it) => it.linkedEntryId).filter(Boolean));
+          if (linkedIds.size) {
+            state.entries = state.entries.filter((en) => !linkedIds.has(en.id));
+            writeStorage(STORAGE_KEY, state.entries);
+          }
+        }
+        if (state.extras.handlerAdvances) delete state.extras.handlerAdvances[key];
+        if (state.extras.handlerSettlements) delete state.extras.handlerSettlements[key];
+        if (state.extras.handlerExpenses) delete state.extras.handlerExpenses[key];
+        writeStorage(EXTRAS_KEY, state.extras);
+        renderAll();
+      }
+    });
+
+    document.getElementById('copyHandlerWaBtn').addEventListener('click', () => {
+      const hRows = getHandlerAccounts();
+      const lines = [`*${getSanghaName()} — ${getEventTitle()}*`, '*ক্যাশ থেকে গ্রহণ ও ব্যয়ের হিসাব*', '──────────────────'];
+      if (!hRows.length) {
+        lines.push('• ক্যাশ থেকে গ্রহণের কোনো হিসাব নেই।');
+      } else {
+        hRows.forEach((r, i) => {
+          const balTxt = r.balance === 0 ? 'মিলেছে (৳০)' : (r.balance > 0 ? `ক্যাশিয়ারকে দেবেন: ${formatMoney(r.balance)}` : `ক্যাশিয়ার থেকে পাবেন: ${formatMoney(Math.abs(r.balance))}`);
+          lines.push(`${toDigits(i + 1)}. *${r.name}* — গ্রহণ: ${formatMoney(r.advance)} | মোট ব্যয়: ${formatMoney(r.spent)} | জমা: ${formatMoney(r.handedOver)} | ${balTxt}`);
+          r.items.forEach((it) => {
+            lines.push(`   • ${it.desc}: ${formatMoney(it.amount)}`);
+          });
+        });
+      }
+      fallbackCopy(lines.join('\n'), () => showToast(I18N[state.lang].toastHandlerCopied));
     });
 
     document.getElementById('copyBankWaBtn').addEventListener('click', async () => {
@@ -4073,7 +4445,7 @@
       });
       const bkOpen = Math.max(0, Number(state.extras.bankOpening) || 0);
       const bkBal = bkOpen + bkDep - bkWdr;
-      const cashBal = inc - exp - bkDep;
+      const cashBal = inc - exp - bkDep - getTotalUnsettledAdvance();
 
       let mFixed = 0, mPaid = 0, mDue = 0;
       (state.extras.memberDues || []).forEach((m) => {
@@ -4175,9 +4547,9 @@
         return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#ea580c;">🪔 পূজা ও ভোগ মালামাল বিক্রয় (প্রাপ্তি ও বকেয়া)</h3><table class="pdf-table"><thead><tr style="background:#fff7ed;"><th>ক্রম</th><th>বিবরণ</th><th style="text-align:right;">নির্ধারিত</th><th style="text-align:right;">প্রাপ্তি</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f8fafc;font-weight:800;"><td colspan="2">সর্বমোট</td><td style="text-align:right;">${escapeHtml(formatMoney(sFixed))}</td><td style="text-align:right;color:#059669;">${escapeHtml(formatMoney(sPaid))}</td><td style="text-align:right;color:#e11d48;">${escapeHtml(formatMoney(sDue))}</td></tr></tfoot></table></div>`;
       })() : '';
 
-      const expDueSection = (state.extras.expenseDues || []).length ? (() => {
-        const rows = state.extras.expenseDues.map((d, i) => `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td>${escapeHtml(getCategoryLabel('expense', d.category))}</td><td style="font-weight:600;">${escapeHtml(d.desc)}</td><td style="text-align:right;color:#e11d48;font-weight:800;">${escapeHtml(formatMoney(d.amount))}</td></tr>`).join('');
-        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#e11d48;">🧾 ব্যয়ের খাতভিত্তিক বকেয়া (মোট: ${escapeHtml(formatMoney(eDue))})</h3><table class="pdf-table"><thead><tr style="background:#fff1f2;"><th>ক্রম</th><th>খাত</th><th>বিবরণ</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      const expDueSection = (state.extras.expenseDues || []).filter((d) => Number(d.amount) > 0).length ? (() => {
+        const rows = state.extras.expenseDues.filter((d) => Number(d.amount) > 0).map((d, i) => `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td>${escapeHtml(getCategoryLabel('expense', d.category))}</td><td>${escapeHtml(d.personName || '—')}</td><td style="font-weight:600;">${escapeHtml(d.desc)}</td><td style="text-align:right;color:#e11d48;font-weight:800;">${escapeHtml(formatMoney(d.amount))}</td></tr>`).join('');
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#e11d48;">🧾 ব্যয়ের খাতভিত্তিক বকেয়া (মোট: ${escapeHtml(formatMoney(eDue))})</h3><table class="pdf-table"><thead><tr style="background:#fff1f2;"><th>ক্রম</th><th>খাত</th><th>বকেয়াকারী</th><th>বিবরণ</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       })() : '';
 
       const bankSection = (bkOpen > 0 || (state.extras.bankTxs || []).length) ? (() => {
@@ -4222,6 +4594,18 @@
         return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#16a34a;">🌾 পণ্য / দ্রব্য সামগ্রী দান (সংঘের আয়)</h3><p style="font-size:12px;margin:4px 0 8px;">মোট পণ্য: ${sumStr}</p><table class="pdf-table"><thead><tr style="background:#f0fdf4;"><th>ক্রম</th><th>ব্যক্তি / প্রতিষ্ঠান</th><th>পণ্য</th><th style="text-align:right;">পরিমাণ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       })() : '';
 
+      const handlerSection = (() => {
+        const hRows = getHandlerAccounts();
+        if (!hRows.length) return '';
+        const rows = hRows.map((r, i) => {
+          const balTxt = r.balance === 0 ? 'মিলেছে (৳০)' : (r.balance > 0 ? `দেবেন: ${formatMoney(r.balance)}` : `পাবেন: ${formatMoney(Math.abs(r.balance))}`);
+          const balCol = r.balance > 0 ? '#b45309' : (r.balance < 0 ? '#0284c7' : '#059669');
+          const expDesc = r.items.length ? r.items.map((it) => `${escapeHtml(it.desc)} (${escapeHtml(formatMoney(it.amount))})`).join(', ') : '—';
+          return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td style="font-weight:700;">${escapeHtml(r.name)}</td><td style="text-align:right;color:#0284c7;font-weight:700;">${escapeHtml(formatMoney(r.advance))}</td><td style="font-size:11px;color:#334155;">${expDesc}</td><td style="text-align:right;color:#e11d48;font-weight:700;">${escapeHtml(formatMoney(r.spent))}</td><td style="text-align:right;">${escapeHtml(formatMoney(r.handedOver))}</td><td style="text-align:right;color:${balCol};font-weight:800;">${escapeHtml(balTxt)}</td></tr>`;
+        }).join('');
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#0ea5e9;">💵 ক্যাশ থেকে গ্রহণ ও ব্যয়ের হিসাব</h3><table class="pdf-table"><thead><tr style="background:#f0f9ff;"><th>ক্রম</th><th>নাম</th><th style="text-align:right;">ক্যাশ গ্রহণ</th><th>ব্যয়ের বিবরণ</th><th style="text-align:right;">মোট ব্যয়</th><th style="text-align:right;">জমা</th><th style="text-align:right;">স্থিতি</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      })();
+
       const sigHtml = (() => {
         const cName = (state.extras.cashierName || '').trim();
         const cPhone = (state.extras.cashierPhone || '').trim();
@@ -4252,7 +4636,7 @@
         </div>
 
         <div class="pdf-kpi-grid">
-          <div class="pdf-kpi" style="border-top:3px solid #059669;"><div class="pdf-kpi-lbl">মোট আয়</div><div class="pdf-kpi-val" style="color:#059669;">${escapeHtml(formatMoney(inc))}</div></div>
+          <div class="pdf-kpi" style="border-top:3px solid #059669;"><div class="pdf-kpi-lbl">মোট আয়</div><div class="pdf-kpi-val" style="color:#059669;">${escapeHtml(formatMoney(inc - getTotalUnsettledAdvance()))}</div></div>
           <div class="pdf-kpi" style="border-top:3px solid #e11d48;"><div class="pdf-kpi-lbl">মোট ব্যয়</div><div class="pdf-kpi-val" style="color:#e11d48;">${escapeHtml(formatMoney(exp))}</div></div>
           <div class="pdf-kpi" style="border-top:3px solid #0f766e;"><div class="pdf-kpi-lbl">হাতে নগদ স্থিতি</div><div class="pdf-kpi-val" style="color:#0f766e;">${escapeHtml(formatMoney(cashBal))}</div></div>
           <div class="pdf-kpi" style="border-top:3px solid #0284c7;"><div class="pdf-kpi-lbl">ব্যাংক ব্যালেন্স</div><div class="pdf-kpi-val" style="color:#0284c7;">${escapeHtml(formatMoney(bkBal))}</div></div>
@@ -4271,6 +4655,7 @@
         ${bankSection}
         ${budgetEfSection}
         ${counterSection}
+        ${handlerSection}
         ${sigHtml}
       `;
     }
@@ -4346,6 +4731,38 @@
     }
   }
 
+  function initCollapsiblePanels() {
+    document.querySelectorAll('.panel-card').forEach((card) => {
+      const header = card.querySelector(':scope > .panel-header');
+      if (!header || header.dataset.collapseInit) return;
+      header.dataset.collapseInit = '1';
+      if (card.closest('[data-rep-pane="dues"]')) {
+        card.classList.add('collapsed');
+      }
+      header.classList.add('collapsible');
+      const icon = document.createElement('span');
+      icon.className = 'panel-toggle-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '▾';
+      header.appendChild(icon);
+      header.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, input, select, label')) return;
+        card.classList.toggle('collapsed');
+      });
+    });
+  }
+
+  function syncHeaderOffset() {
+    const hdr = document.querySelector('.app-header');
+    const main = document.querySelector('.app-main');
+    if (hdr && main) {
+      const h = hdr.offsetHeight;
+      main.style.paddingTop = (h + 12) + 'px';
+      const subTabs = document.getElementById('repSubTabs');
+      if (subTabs) subTabs.style.top = (h + 4) + 'px';
+    }
+  }
+
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./service-worker.js').catch(() => {});
@@ -4355,5 +4772,8 @@
   applyTheme();
   bindEvents();
   applyLanguage();
+  initCollapsiblePanels();
+  syncHeaderOffset();
+  window.addEventListener('resize', syncHeaderOffset);
   registerServiceWorker();
 })();
