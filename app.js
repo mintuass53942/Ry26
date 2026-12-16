@@ -2016,7 +2016,7 @@
     (state.extras.memberDues || []).forEach((m) => { mDue += Math.max(0, (Number(m.fixed) || 0) - (Number(m.paid) || 0)); });
     (state.extras.purchases || []).forEach((p) => { sDue += Math.max(0, (Number(p.fixed) || 0) - (Number(p.paid) || 0)); });
     (state.extras.expenseDues || []).forEach((d) => { eDue += Math.max(0, Number(d.amount) || 0); });
-    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDue += r.balance; });
+    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDue += r.balance; else if (r.balance < 0) eDue += Math.abs(r.balance); });
     const recDue = mDue + sDue + advDue;
     const hDueVal = document.getElementById('homeMiniDueVal');
     const hDueSub = document.getElementById('homeMiniDueSub');
@@ -2119,6 +2119,14 @@
             title: r.name,
             meta: `${state.lang === 'en' ? 'Taken' : 'গ্রহণ'}: ${formatMoney(r.advance)} | ${state.lang === 'en' ? 'Spent' : 'ব্যয়'}: ${formatMoney(r.spent)} | ${state.lang === 'en' ? 'Returned' : 'জমা'}: ${formatMoney(r.handedOver)}`,
             amount: r.balance
+          });
+        } else if (r.balance < 0) {
+          dueItems.push({
+            kind: 'payable',
+            badge: state.lang === 'en' ? 'Cash Payable (Reimburse)' : 'ক্যাশ দেনা (সদস্য পাবেন)',
+            title: r.name,
+            meta: `${state.lang === 'en' ? 'Taken' : 'গ্রহণ'}: ${formatMoney(r.advance)} | ${state.lang === 'en' ? 'Spent' : 'ব্যয়'}: ${formatMoney(r.spent)} | ${state.lang === 'en' ? 'Returned' : 'জমা'}: ${formatMoney(r.handedOver)}`,
+            amount: Math.abs(r.balance)
           });
         }
       });
@@ -2355,7 +2363,7 @@
     });
 
     let advDueWa = 0;
-    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueWa += r.balance; });
+    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueWa += r.balance; else if (r.balance < 0) eDue += Math.abs(r.balance); });
     const recDue = mDue + sDue + advDueWa;
     const netDue = recDue - eDue;
 
@@ -2948,34 +2956,44 @@
   }
 
   function getTotalUnsettledAdvance() {
-    return getHandlerAccounts().reduce((s, r) => s + (Number(r.balance) || 0), 0);
+    return getHandlerAccounts().reduce((s, r) => s + Math.max(0, Number(r.balance) || 0), 0);
+  }
+
+  function getTotalHandlerPayable() {
+    return getHandlerAccounts().reduce((s, r) => s + (r.balance < 0 ? Math.abs(r.balance) : 0), 0);
   }
 
   function renderHandlerDueMirror() {
     const wrap = document.getElementById('handlerDueMirrorList');
     const totEl = document.getElementById('handlerDueTotalVal');
-    const rows = getHandlerAccounts().filter((r) => r.balance > 0);
-    const total = rows.reduce((s, r) => s + r.balance, 0);
-    if (totEl) totEl.textContent = (state.lang === 'en' ? 'Total: ' : 'মোট: ') + formatMoney(total);
+    const rows = getHandlerAccounts().filter((r) => r.balance !== 0);
+    const recTot = rows.reduce((s, r) => s + (r.balance > 0 ? r.balance : 0), 0);
+    const payTot = rows.reduce((s, r) => s + (r.balance < 0 ? Math.abs(r.balance) : 0), 0);
+    if (totEl) totEl.textContent = state.lang === 'en'
+      ? `Rec: ${formatMoney(recTot)} | Pay: ${formatMoney(payTot)}`
+      : `পাওনা: ${formatMoney(recTot)} | দেনা: ${formatMoney(payTot)}`;
     if (!wrap) return;
     if (!rows.length) {
-      wrap.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(state.lang === 'en' ? 'No unsettled cash advance dues.' : 'ক্যাশ থেকে নেওয়া টাকার কোনো বকেয়া নেই।')}</div>`;
+      wrap.innerHTML = `<div class="empty-state" style="padding:12px;">${escapeHtml(state.lang === 'en' ? 'No unsettled cash advance dues.' : 'ক্যাশ থেকে নেওয়া টাকার কোনো বকেয়া বা দেনা নেই।')}</div>`;
       return;
     }
-    wrap.innerHTML = rows.map((r) => `
-      <div class="tx-item income" style="margin-top:8px;">
+    wrap.innerHTML = rows.map((r) => {
+      const isPayable = r.balance < 0;
+      return `
+      <div class="tx-item ${isPayable ? 'expense' : 'income'}" style="margin-top:8px;">
         <div class="tx-left">
           <div class="tx-top-meta">
-            <span class="tx-badge income">ক্যাশ অগ্রিম বকেয়া</span>
+            <span class="tx-badge ${isPayable ? 'expense' : 'income'}">${isPayable ? 'ক্যাশ দেনা (পাবেন)' : 'ক্যাশ অগ্রিম বকেয়া (পাওনা)'}</span>
           </div>
           <div class="tx-party">${escapeHtml(r.name)}</div>
           <div class="tx-date">গ্রহণ: ${escapeHtml(formatMoney(r.advance))} | ব্যয়: ${escapeHtml(formatMoney(r.spent))} | জমা: ${escapeHtml(formatMoney(r.handedOver))}</div>
         </div>
         <div class="tx-right">
-          <div class="tx-amount expense">${escapeHtml(formatMoney(r.balance))}</div>
+          <div class="tx-amount ${isPayable ? 'expense' : 'income'}">${escapeHtml(formatMoney(Math.abs(r.balance)))}</div>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function renderHandlerAccounts() {
@@ -2995,7 +3013,7 @@
         badgeTxt = (state.lang === 'en' ? 'Due (Return): ' : 'বকেয়া (দেবেন): ') + formatMoney(r.balance);
       } else if (r.balance < 0) {
         badgeCls = 'unset';
-        badgeTxt = (state.lang === 'en' ? 'Receivable: ' : 'ক্যাশিয়ার থেকে পাবেন: ') + formatMoney(Math.abs(r.balance));
+        badgeTxt = (state.lang === 'en' ? 'Payable (Get): ' : 'দেনা (পাবেন): ') + formatMoney(Math.abs(r.balance));
       }
       const itemsHtml = r.items.length
         ? `<div class="adv-exp-list">${r.items.map((it, idx) => `
@@ -3071,7 +3089,7 @@
       expDue += Math.max(0, Number(d.amount) || 0);
     });
     let advDueRep = 0;
-    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueRep += r.balance; });
+    getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueRep += r.balance; else if (r.balance < 0) expDue += Math.abs(r.balance); });
     const receivableDue = memberDue + saleDue + advDueRep;
     const netDue = receivableDue - expDue;
     const repDueEl = document.getElementById('repDueBalance');
@@ -3923,7 +3941,7 @@
       (state.extras.memberDues || []).forEach((m) => { mDueL += Math.max(0, (Number(m.fixed) || 0) - (Number(m.paid) || 0)); });
       (state.extras.purchases || []).forEach((p) => { sDueL += Math.max(0, (Number(p.fixed) || 0) - (Number(p.paid) || 0)); });
       (state.extras.expenseDues || []).forEach((d) => { eDueL += Math.max(0, Number(d.amount) || 0); });
-      getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueL += r.balance; });
+      getHandlerAccounts().forEach((r) => { if (r.balance > 0) advDueL += r.balance; else if (r.balance < 0) eDueL += Math.abs(r.balance); });
       const recDueL = mDueL + sDueL + advDueL;
       const repDueEl = document.getElementById('repDueBalance');
       const repDueSubEl = document.getElementById('repDueSub');
@@ -4461,8 +4479,9 @@
       });
       let eDue = 0;
       (state.extras.expenseDues || []).forEach((d) => { eDue += Math.max(0, Number(d.amount) || 0); });
+      eDue += getTotalHandlerPayable();
 
-      const recDue = mDue + sDue;
+      const recDue = mDue + sDue + getTotalUnsettledAdvance();
       const netDue = recDue - eDue;
 
       const groupByCat = (type) => {
@@ -4598,7 +4617,7 @@
         const hRows = getHandlerAccounts();
         if (!hRows.length) return '';
         const rows = hRows.map((r, i) => {
-          const balTxt = r.balance === 0 ? 'মিলেছে (৳০)' : (r.balance > 0 ? `দেবেন: ${formatMoney(r.balance)}` : `পাবেন: ${formatMoney(Math.abs(r.balance))}`);
+          const balTxt = r.balance === 0 ? 'মিলেছে (৳০)' : (r.balance > 0 ? `বকেয়া (দেবেন): ${formatMoney(r.balance)}` : `দেনা (পাবেন): ${formatMoney(Math.abs(r.balance))}`);
           const balCol = r.balance > 0 ? '#b45309' : (r.balance < 0 ? '#0284c7' : '#059669');
           const expDesc = r.items.length ? r.items.map((it) => `${escapeHtml(it.desc)} (${escapeHtml(formatMoney(it.amount))})`).join(', ') : '—';
           return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td style="font-weight:700;">${escapeHtml(r.name)}</td><td style="text-align:right;color:#0284c7;font-weight:700;">${escapeHtml(formatMoney(r.advance))}</td><td style="font-size:11px;color:#334155;">${expDesc}</td><td style="text-align:right;color:#e11d48;font-weight:700;">${escapeHtml(formatMoney(r.spent))}</td><td style="text-align:right;">${escapeHtml(formatMoney(r.handedOver))}</td><td style="text-align:right;color:${balCol};font-weight:800;">${escapeHtml(balTxt)}</td></tr>`;
