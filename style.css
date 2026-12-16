@@ -2043,3 +2043,31 @@ button.inkind-pill.active {
 .panel-card.collapsed .panel-toggle-icon {
   transform: rotate(-90deg);
 }
+
+.handler-item.collapsed .handler-body {
+  display: none;
+}
+.handler-item .handler-head {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.handler-item.collapsed .handler-head {
+  margin-bottom: 0;
+}
+.handler-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: transform 0.2s ease;
+}
+.handler-item.collapsed .handler-toggle-icon {
+  transform: rotate(-90deg);
+}

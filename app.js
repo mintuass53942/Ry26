@@ -2996,6 +2996,8 @@
     }).join('');
   }
 
+  const expandedHandlerKeys = new Set();
+
   function renderHandlerAccounts() {
     renderHandlerDueMirror();
     const wrap = document.getElementById('handlerSummaryList');
@@ -3025,15 +3027,18 @@
               </span>
             </div>`).join('')}</div>`
         : '';
+      const isOpen = expandedHandlerKeys.has(r.key);
       return `
-        <div class="handler-item">
-          <div class="handler-head">
+        <div class="handler-item${isOpen ? '' : ' collapsed'}" data-handler-card="${escapeHtml(r.key)}">
+          <div class="handler-head" data-toggle-handler="${escapeHtml(r.key)}">
             <span class="handler-name">👤 ${escapeHtml(r.name)}</span>
             <span style="display:flex;align-items:center;gap:6px;">
               <span class="due-badge ${badgeCls}" data-handler-badge="${escapeHtml(r.key)}">${escapeHtml(badgeTxt)}</span>
               <button type="button" class="mini-btn danger" style="padding:3px 7px;font-size:0.7rem;" data-del-handler="${escapeHtml(r.key)}">✕</button>
+              <span class="handler-toggle-icon" aria-hidden="true">▾</span>
             </span>
           </div>
+          <div class="handler-body">
           <div class="handler-stats-grid">
             <div>
               <label class="member-mini-label">${escapeHtml(state.lang === 'en' ? 'Cash Taken (৳)' : 'ক্যাশ থেকে গ্রহণ (৳)')}</label>
@@ -3055,6 +3060,7 @@
             <input type="text" class="member-mini-input" data-adv-exp-desc="${escapeHtml(r.key)}" placeholder="ব্যয়ের বিবরণ">
             <input type="number" min="1" class="member-mini-input" data-adv-exp-amt="${escapeHtml(r.key)}" placeholder="টাকা (৳)">
             <button type="button" class="mini-btn adv-exp-btn" style="background:#059669;color:#fff;border-color:#059669;padding:7px;" data-add-adv-exp="${escapeHtml(r.key)}">+ ব্যয় যোগ (ব্যয়ের খাতে স্বয়ংক্রিয় যুক্ত হবে)</button>
+          </div>
           </div>
         </div>
       `;
@@ -4298,6 +4304,17 @@
     });
 
     document.getElementById('handlerSummaryList').addEventListener('click', (e) => {
+      const toggleHead = e.target.closest('[data-toggle-handler]');
+      if (toggleHead && !e.target.closest('button')) {
+        const key = toggleHead.getAttribute('data-toggle-handler');
+        const card = toggleHead.closest('.handler-item');
+        if (card) {
+          card.classList.toggle('collapsed');
+          if (card.classList.contains('collapsed')) expandedHandlerKeys.delete(key);
+          else expandedHandlerKeys.add(key);
+        }
+        return;
+      }
       const addBtn = e.target.closest('[data-add-adv-exp]');
       if (addBtn) {
         const key = addBtn.getAttribute('data-add-adv-exp');
