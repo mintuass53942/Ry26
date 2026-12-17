@@ -2775,10 +2775,14 @@
 
   function renderEmergencyFunds() {
     const list = state.extras.emergencyFunds || [];
-    let total = 0;
-    list.forEach((f) => { total += Math.max(0, Number(f.amount) || 0); });
+    let totalNet = 0;
+    list.forEach((f) => {
+      const amt = Math.max(0, Number(f.amount) || 0);
+      const ret = (Array.isArray(f.refunds) ? f.refunds : []).reduce((s, r) => s + Math.max(0, Number(r.amount) || 0), 0);
+      totalNet += Math.max(0, amt - ret);
+    });
     const totEl = document.getElementById('emergencyTotalVal');
-    if (totEl) totEl.textContent = formatMoney(total);
+    if (totEl) totEl.textContent = formatMoney(totalNet);
     const wrap = document.getElementById('emergencyList');
     if (!wrap) return;
     const t = I18N[state.lang];
@@ -2786,17 +2790,39 @@
       wrap.innerHTML = '';
       return;
     }
-    wrap.innerHTML = list.map((f) => `
-      <div class="contract-item">
-        <div class="contract-top">
-          <span>🆘 ${escapeHtml(f.name)}</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="color:#059669;font-weight:800;">${escapeHtml(formatMoney(f.amount))}</span>
-            <button type="button" class="mini-btn danger" data-del-emergency="${escapeHtml(f.id)}">${escapeHtml(t.deleteBtn)}</button>
+    wrap.innerHTML = list.map((f) => {
+      const amt = Math.max(0, Number(f.amount) || 0);
+      const refunds = Array.isArray(f.refunds) ? f.refunds : [];
+      const ret = refunds.reduce((s, r) => s + Math.max(0, Number(r.amount) || 0), 0);
+      const rem = Math.max(0, amt - ret);
+      const histHtml = refunds.length
+        ? `<div class="ef-refund-history">ফেরত: ${refunds.map((r) => `${escapeHtml(r.method || 'নগদ')}${r.note ? ' (' + escapeHtml(r.note) + ')' : ''} — ${escapeHtml(formatMoney(r.amount))}`).join(' | ')}</div>`
+        : '';
+      const refundForm = rem > 0 ? `
+        <div class="ef-refund-box">
+          <select class="member-mini-input" data-ef-ref-method="${escapeHtml(f.id)}">
+            <option value="নগদ">নগদ</option>
+            <option value="চেক">চেক</option>
+          </select>
+          <input type="text" class="member-mini-input" data-ef-ref-note="${escapeHtml(f.id)}" placeholder="চেক নং / বিবরণ">
+          <input type="number" min="1" max="${rem}" class="member-mini-input" data-ef-ref-amt="${escapeHtml(f.id)}" value="${rem}" placeholder="টাকা (৳)">
+          <button type="button" class="ef-refund-btn" data-ef-ref-btn="${escapeHtml(f.id)}">💸 ফেরত দিন (নগদ / চেক)</button>
+        </div>` : '';
+      return `
+        <div class="contract-item">
+          <div class="contract-top">
+            <span>🆘 ${escapeHtml(f.name)} ${rem === 0 ? '<span class="due-badge paid" style="font-size:0.68rem;padding:2px 6px;">পরিশোধিত ✓</span>' : ''}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="color:${rem > 0 ? '#059669' : '#64748b'};font-weight:800;">${escapeHtml(formatMoney(rem))}</span>
+              <button type="button" class="mini-btn danger" data-del-emergency="${escapeHtml(f.id)}">${escapeHtml(t.deleteBtn)}</button>
+            </div>
           </div>
+          <div class="ef-meta-line">গৃহীত: ${escapeHtml(formatMoney(amt))} | ফেরত: ${escapeHtml(formatMoney(ret))} | বাকি: ${escapeHtml(formatMoney(rem))}</div>
+          ${histHtml}
+          ${refundForm}
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function renderExpenseDues() {
@@ -4103,7 +4129,7 @@
       }
       if (!Array.isArray(state.extras.emergencyFunds)) state.extras.emergencyFunds = [];
       const efId = 'ef_' + Date.now();
-      state.extras.emergencyFunds.unshift({ id: efId, name, amount });
+      state.extras.emergencyFunds.unshift({ id: efId, name, amount, refunds: [] });
       state.entries.unshift({
         id: 'tx_' + Date.now() + '_ef',
         type: 'income',
@@ -4123,6 +4149,42 @@
     });
 
     document.getElementById('emergencyList').addEventListener('click', (e) => {
+      const refBtn = e.target.closest('[data-ef-ref-btn]');
+      if (refBtn) {
+        const eid = refBtn.getAttribute('data-ef-ref-btn');
+        const efItem = (state.extras.emergencyFunds || []).find((f) => f.id === eid);
+        if (!efItem) return;
+        const method = (document.querySelector(`[data-ef-ref-method="${eid}"]`)?.value || 'নগদ').trim();
+        const note = (document.querySelector(`[data-ef-ref-note="${eid}"]`)?.value || '').trim();
+        const amt = Number(document.querySelector(`[data-ef-ref-amt="${eid}"]`)?.value);
+        if (!Array.isArray(efItem.refunds)) efItem.refunds = [];
+        const ret = efItem.refunds.reduce((s, r) => s + Math.max(0, Number(r.amount) || 0), 0);
+        const rem = Math.max(0, (Number(efItem.amount) || 0) - ret);
+        if (!Number.isFinite(amt) || amt <= 0 || amt > rem) {
+          showToast(state.lang === 'en' ? 'Enter a valid amount up to remaining balance' : 'বাকি টাকার সমান বা কম সঠিক পরিমাণ লিখুন');
+          return;
+        }
+        const refId = 'efr_' + Date.now();
+        const txId = 'tx_' + Date.now() + '_efr';
+        efItem.refunds.push({ id: refId, date: getTodayISO(), method, note, amount: amt, linkedEntryId: txId });
+        state.entries.unshift({
+          id: txId,
+          type: 'expense',
+          date: getTodayISO(),
+          category: 'exp_other',
+          personName: '',
+          expenseType: `ইমারজেন্সি ফান্ড ফেরত — ${efItem.name} (${method}${note ? ': ' + note : ''})`,
+          spentBy: '',
+          amount: amt,
+          linkedEmergencyId: eid,
+          linkedEmergencyRefundId: refId
+        });
+        writeStorage(STORAGE_KEY, state.entries);
+        writeStorage(EXTRAS_KEY, state.extras);
+        renderAll();
+        showToast(state.lang === 'en' ? 'Refund recorded' : 'ইমারজেন্সি ফান্ডের টাকা ফেরত যুক্ত হয়েছে');
+        return;
+      }
       const btn = e.target.closest('[data-del-emergency]');
       if (!btn) return;
       const eid = btn.getAttribute('data-del-emergency');
@@ -4637,8 +4699,16 @@
         const efs = state.extras.emergencyFunds || [];
         if (!bLim && !efs.length) return '';
         let efTot = 0;
-        const rows = efs.map((f, i) => { efTot += Math.max(0, Number(f.amount) || 0); return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td>${escapeHtml(f.name)}</td><td style="text-align:right;font-weight:700;color:#059669;">${escapeHtml(formatMoney(f.amount))}</td></tr>`; }).join('');
-        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#d97706;">📊 বাজেট ও ইমারজেন্সি ফান্ড</h3>${bLim ? `<p style="font-size:12px;margin:4px 0 8px;">নির্ধারিত বাজেট: <strong>${escapeHtml(formatMoney(bLim))}</strong> | প্রকৃত ব্যয়: <strong>${escapeHtml(formatMoney(exp))}</strong> (${toDigits(Math.round((exp / bLim) * 100))}%)</p>` : ''}${efs.length ? `<table class="pdf-table"><thead><tr style="background:#fffbeb;"><th>ক্রম</th><th>ইমারজেন্সি ফান্ড দাতা</th><th style="text-align:right;">টাকা (মোট: ${escapeHtml(formatMoney(efTot))})</th></tr></thead><tbody>${rows}</tbody></table>` : ''}</div>`;
+        const rows = efs.map((f, i) => {
+          const amt = Math.max(0, Number(f.amount) || 0);
+          const refs = Array.isArray(f.refunds) ? f.refunds : [];
+          const ret = refs.reduce((s, r) => s + Math.max(0, Number(r.amount) || 0), 0);
+          const rem = Math.max(0, amt - ret);
+          efTot += rem;
+          const refDesc = refs.length ? refs.map((r) => `${escapeHtml(r.method || 'নগদ')}${r.note ? ' (' + escapeHtml(r.note) + ')' : ''}: ${escapeHtml(formatMoney(r.amount))}`).join(', ') : '—';
+          return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td style="font-weight:600;">${escapeHtml(f.name)}</td><td style="text-align:right;">${escapeHtml(formatMoney(amt))}</td><td style="font-size:11px;color:#334155;">${refDesc}</td><td style="text-align:right;font-weight:800;color:${rem > 0 ? '#059669' : '#64748b'};">${escapeHtml(formatMoney(rem))}</td></tr>`;
+        }).join('');
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#d97706;">📊 বাজেট ও ইমারজেন্সি ফান্ড</h3>${bLim ? `<p style="font-size:12px;margin:4px 0 8px;">নির্ধারিত বাজেট: <strong>${escapeHtml(formatMoney(bLim))}</strong> | প্রকৃত ব্যয়: <strong>${escapeHtml(formatMoney(exp))}</strong> (${toDigits(Math.round((exp / bLim) * 100))}%)</p>` : ''}${efs.length ? `<table class="pdf-table"><thead><tr style="background:#fffbeb;"><th>ক্রম</th><th>দাতা</th><th style="text-align:right;">গৃহীত</th><th>ফেরত (নগদ/চেক)</th><th style="text-align:right;">বাকি (মোট: ${escapeHtml(formatMoney(efTot))})</th></tr></thead><tbody>${rows}</tbody></table>` : ''}</div>`;
       })();
 
       const counterSection = (() => {

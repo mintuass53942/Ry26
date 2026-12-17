@@ -2118,3 +2118,34 @@ button.inkind-pill.active {
   font-size: 0.71rem;
   color: var(--text-muted);
 }
+
+.ef-refund-box {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-color);
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr 1fr;
+  gap: 5px;
+}
+.ef-refund-box .ef-refund-btn {
+  grid-column: 1 / -1;
+  background: #0284c7;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ef-refund-history {
+  margin-top: 4px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+.ef-meta-line {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
