@@ -2071,3 +2071,50 @@ button.inkind-pill.active {
 .handler-item.collapsed .handler-toggle-icon {
   transform: rotate(-90deg);
 }
+
+.handler-reimburse-box {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f0f9ff;
+  border: 1px dashed #38bdf8;
+}
+[data-theme="dark"] .handler-reimburse-box {
+  background: #082f49;
+  border-color: #0284c7;
+}
+.handler-reimburse-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+[data-theme="dark"] .handler-reimburse-title {
+  color: #7dd3fc;
+}
+.handler-reimburse-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.handler-reimburse-btn {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.handler-reimburse-btn:active {
+  transform: scale(0.97);
+}
+.handler-reimburse-history {
+  margin-top: 6px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}

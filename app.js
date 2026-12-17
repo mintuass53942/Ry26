@@ -2963,6 +2963,25 @@
     return getHandlerAccounts().reduce((s, r) => s + (r.balance < 0 ? Math.abs(r.balance) : 0), 0);
   }
 
+  function reimburseHandlerPayable(key, payAmt) {
+    const row = getHandlerAccounts().find((r) => r.key === key);
+    if (!row || row.balance >= 0) return false;
+    const owed = Math.abs(row.balance);
+    if (!Number.isFinite(payAmt) || payAmt <= 0 || payAmt > owed) {
+      showToast(state.lang === 'en' ? 'Enter a valid amount up to the payable due' : 'দেনার সমান বা কম সঠিক পরিমাণ লিখুন');
+      return false;
+    }
+    if (!state.extras.handlerAdvances || typeof state.extras.handlerAdvances !== 'object') state.extras.handlerAdvances = {};
+    state.extras.handlerAdvances[key] = (Number(state.extras.handlerAdvances[key]) || 0) + payAmt;
+    if (!state.extras.handlerReimbursements || typeof state.extras.handlerReimbursements !== 'object') state.extras.handlerReimbursements = {};
+    if (!Array.isArray(state.extras.handlerReimbursements[key])) state.extras.handlerReimbursements[key] = [];
+    state.extras.handlerReimbursements[key].push({ id: 'hr_' + Date.now(), date: getTodayISO(), amount: payAmt });
+    writeStorage(EXTRAS_KEY, state.extras);
+    renderAll();
+    showToast(state.lang === 'en' ? 'Payable reimbursed & settled' : 'দেনা পরিশোধ হয়েছে ও হিসাব সমন্বয় হয়েছে');
+    return true;
+  }
+
   function renderHandlerDueMirror() {
     const wrap = document.getElementById('handlerDueMirrorList');
     const totEl = document.getElementById('handlerDueTotalVal');
@@ -2990,6 +3009,7 @@
         </div>
         <div class="tx-right">
           <div class="tx-amount ${isPayable ? 'expense' : 'income'}">${escapeHtml(formatMoney(Math.abs(r.balance)))}</div>
+          ${isPayable ? `<div class="tx-actions" style="margin-top:4px;"><button type="button" class="handler-reimburse-btn" style="padding:4px 8px;font-size:0.7rem;" data-mirror-reimburse="${escapeHtml(r.key)}" data-mirror-reimburse-amt="${Math.abs(r.balance)}">💸 ফেরত দিন</button></div>` : ''}
         </div>
       </div>
     `;
@@ -3052,6 +3072,15 @@
           <div style="font-size:0.74rem;font-weight:700;color:#475569;margin-top:6px;">
             ${escapeHtml(state.lang === 'en' ? 'Total Spent:' : 'মোট ব্যয়:')} <span style="color:#e11d48;">${escapeHtml(formatMoney(r.spent))}</span>
           </div>
+          ${r.balance < 0 ? `
+          <div class="handler-reimburse-box">
+            <div class="handler-reimburse-title">💸 দেনা ফেরত দিন (সদস্য ${escapeHtml(formatMoney(Math.abs(r.balance)))} পাবেন)</div>
+            <div class="handler-reimburse-row">
+              <input type="number" min="1" max="${Math.abs(r.balance)}" class="member-mini-input" data-reimburse-amt="${escapeHtml(r.key)}" value="${Math.abs(r.balance)}" placeholder="টাকা (৳)">
+              <button type="button" class="handler-reimburse-btn" data-reimburse-btn="${escapeHtml(r.key)}">দেনা পরিশোধ</button>
+            </div>
+          </div>` : ''}
+          ${(state.extras.handlerReimbursements && Array.isArray(state.extras.handlerReimbursements[r.key]) && state.extras.handlerReimbursements[r.key].length) ? `<div class="handler-reimburse-history">ফেরত দেওয়া হয়েছে: ${state.extras.handlerReimbursements[r.key].map((x) => `${escapeHtml(formatMoney(x.amount))}`).join(', ')}</div>` : ''}
           ${itemsHtml}
           <div class="adv-exp-add-row">
             <select class="member-mini-input adv-exp-cat" data-adv-exp-cat="${escapeHtml(r.key)}">
@@ -4292,10 +4321,10 @@
       if (row && badge) {
         if (row.balance > 0) {
           badge.className = 'due-badge due';
-          badge.textContent = (state.lang === 'en' ? 'Return: ' : 'ক্যাশিয়ারকে দেবেন: ') + formatMoney(row.balance);
+          badge.textContent = (state.lang === 'en' ? 'Due (Return): ' : 'বকেয়া (দেবেন): ') + formatMoney(row.balance);
         } else if (row.balance < 0) {
           badge.className = 'due-badge unset';
-          badge.textContent = (state.lang === 'en' ? 'Receivable: ' : 'ক্যাশিয়ার থেকে পাবেন: ') + formatMoney(Math.abs(row.balance));
+          badge.textContent = (state.lang === 'en' ? 'Payable (Get): ' : 'দেনা (পাবেন): ') + formatMoney(Math.abs(row.balance));
         } else {
           badge.className = 'due-badge paid';
           badge.textContent = state.lang === 'en' ? 'Settled (৳0)' : 'মিলেছে (৳০)';
@@ -4313,6 +4342,13 @@
           if (card.classList.contains('collapsed')) expandedHandlerKeys.delete(key);
           else expandedHandlerKeys.add(key);
         }
+        return;
+      }
+      const reimbBtn = e.target.closest('[data-reimburse-btn]');
+      if (reimbBtn) {
+        const key = reimbBtn.getAttribute('data-reimburse-btn');
+        const amtInp = document.querySelector(`[data-reimburse-amt="${key}"]`);
+        reimburseHandlerPayable(key, Number(amtInp?.value));
         return;
       }
       const addBtn = e.target.closest('[data-add-adv-exp]');
