@@ -4769,7 +4769,65 @@
         </div>`;
       })();
 
+      const cNameCov = (state.extras.cashierName || '').trim();
+      const cPhoneCov = (state.extras.cashierPhone || '').trim();
+      const aNameCov = (state.extras.asstCashierName || '').trim();
+      const aPhoneCov = (state.extras.asstCashierPhone || '').trim();
+      const netIncCov = inc - getTotalUnsettledAdvance();
+
+      const coverPageHtml = `
+        <div class="pdf-cover-page">
+          <div class="pdf-cover-frame">
+            <div class="pdf-cover-top">
+              <div class="pdf-cover-emblem">
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2.2C13.8 5.1 14.8 7.5 14.8 9.6C14.8 11.6 13.6 13 12 13C10.4 13 9.2 11.6 9.2 9.6C9.2 7.5 10.2 5.1 12 2.2Z" fill="#f59e0b"/>
+                  <path d="M5 13.4C5 17.5 8.1 20.5 12 20.5C15.9 20.5 19 17.5 19 13.4H5Z" fill="#047857"/>
+                  <path d="M3.5 13.4H20.5" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="pdf-cover-badge">অফিসিয়াল চূড়ান্ত আর্থিক প্রতিবেদন</div>
+              <h1 class="pdf-cover-org">${escapeHtml(getSanghaName())}</h1>
+              <div class="pdf-cover-gold-line"></div>
+              <div class="pdf-cover-evt">${escapeHtml(getEventTitle())}</div>
+            </div>
+
+            <div class="pdf-cover-mid">
+              <div class="pdf-cover-snap-title">এক নজরে আর্থিক সারসংক্ষেপ</div>
+              <div class="pdf-cover-snap-grid">
+                <div class="pdf-cover-snap-box" style="border-top:3px solid #059669;">
+                  <div class="pdf-cover-snap-lbl">মোট আয়</div>
+                  <div class="pdf-cover-snap-val" style="color:#059669;">${escapeHtml(formatMoney(netIncCov))}</div>
+                </div>
+                <div class="pdf-cover-snap-box" style="border-top:3px solid #e11d48;">
+                  <div class="pdf-cover-snap-lbl">মোট ব্যয়</div>
+                  <div class="pdf-cover-snap-val" style="color:#e11d48;">${escapeHtml(formatMoney(exp))}</div>
+                </div>
+                <div class="pdf-cover-snap-box" style="border-top:3px solid #0f766e;">
+                  <div class="pdf-cover-snap-lbl">হাতে নগদ স্থিতি</div>
+                  <div class="pdf-cover-snap-val" style="color:#0f766e;">${escapeHtml(formatMoney(cashBal))}</div>
+                </div>
+                <div class="pdf-cover-snap-box" style="border-top:3px solid #0284c7;">
+                  <div class="pdf-cover-snap-lbl">ব্যাংক ব্যালেন্স</div>
+                  <div class="pdf-cover-snap-val" style="color:#0284c7;">${escapeHtml(formatMoney(bkBal))}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pdf-cover-bottom">
+              <div class="pdf-cover-meta">
+                <div><strong>ক্যাশিয়ার:</strong> ${escapeHtml(cNameCov || '........................')}${cPhoneCov ? ` (${escapeHtml(cPhoneCov)})` : ''}</div>
+                <div><strong>সহকারী ক্যাশিয়ার:</strong> ${escapeHtml(aNameCov || '........................')}${aPhoneCov ? ` (${escapeHtml(aPhoneCov)})` : ''}</div>
+                <div style="margin-top:6px;"><strong>প্রতিবেদনের তারিখ:</strong> ${escapeHtml(formatTodayBanner())}</div>
+              </div>
+              <div class="pdf-cover-foot">অফিসিয়াল সংরক্ষণ ও যাচাই কপি</div>
+            </div>
+          </div>
+        </div>
+      `;
+
       return `
+        ${coverPageHtml}
         <div class="pdf-letterhead">
           <div class="pdf-org-badge">অফিসিয়াল চূড়ান্ত আর্থিক প্রতিবেদন</div>
           <h1>${escapeHtml(getSanghaName())}</h1>
@@ -4804,7 +4862,7 @@
 
     function buildFullStandaloneReportDoc() {
       const inner = buildPrintableReportInnerHtml();
-      return `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(getSanghaName())} — ${escapeHtml(getEventTitle())}</title><style>@page{size:A4;margin:12mm;}body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;max-width:820px;margin:0 auto;padding:18px;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.pdf-letterhead{text-align:center;border-bottom:3px double #047857;padding-bottom:12px;margin-bottom:16px;}.pdf-org-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:2px 10px;border-radius:999px;margin-bottom:6px;}.pdf-letterhead h1{margin:0;font-size:21px;color:#064e3b;}.pdf-evt-sub{font-size:14px;font-weight:700;color:#1e293b;margin-top:3px;}.pdf-date-line{font-size:12px;color:#475569;margin-top:4px;}.pdf-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}.pdf-kpi{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#ffffff;}.pdf-kpi-lbl{font-size:11.5px;font-weight:700;color:#475569;}.pdf-kpi-val{font-size:15.5px;font-weight:800;margin-top:2px;}.pdf-sec-title{font-size:14px;font-weight:800;color:#0f172a;border-left:4px solid #047857;padding-left:8px;margin:16px 0 8px;}.pdf-cat-box{margin-bottom:10px;break-inside:avoid;}.pdf-cat-head{font-weight:800;font-size:12.5px;padding:6px 10px;border-radius:6px;display:flex;justify-content:space-between;margin-bottom:3px;}.pdf-block{margin-bottom:12px;break-inside:avoid;}.pdf-table{width:100%;border-collapse:collapse;font-size:12px;}.pdf-table th,.pdf-table td{padding:5px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}.pdf-table tbody tr:nth-child(even){background:#f8fafc;}.pdf-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:32px;padding-top:10px;break-inside:avoid;font-size:12px;}.pdf-sig-box{text-align:center;}.pdf-sig-line{border-top:1px solid #64748b;width:72%;margin:0 auto 6px;}.no-print{text-align:center;margin-bottom:14px;}.btn{background:#047857;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}@media print{.no-print{display:none!important;}body{padding:0;}}</style></head><body><div class="no-print"><button class="btn" onclick="window.print()">🖨️ PDF সেভ / প্রিন্ট করুন</button></div>${inner}</body></html>`;
+      return `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(getSanghaName())} — ${escapeHtml(getEventTitle())}</title><style>@page{size:A4;margin:12mm;}body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;max-width:820px;margin:0 auto;padding:18px;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.pdf-letterhead{text-align:center;border-bottom:3px double #047857;padding-bottom:12px;margin-bottom:16px;}.pdf-org-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:2px 10px;border-radius:999px;margin-bottom:6px;}.pdf-letterhead h1{margin:0;font-size:21px;color:#064e3b;}.pdf-evt-sub{font-size:14px;font-weight:700;color:#1e293b;margin-top:3px;}.pdf-date-line{font-size:12px;color:#475569;margin-top:4px;}.pdf-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}.pdf-kpi{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#ffffff;}.pdf-kpi-lbl{font-size:11.5px;font-weight:700;color:#475569;}.pdf-kpi-val{font-size:15.5px;font-weight:800;margin-top:2px;}.pdf-sec-title{font-size:14px;font-weight:800;color:#0f172a;border-left:4px solid #047857;padding-left:8px;margin:16px 0 8px;}.pdf-cat-box{margin-bottom:10px;break-inside:avoid;}.pdf-cat-head{font-weight:800;font-size:12.5px;padding:6px 10px;border-radius:6px;display:flex;justify-content:space-between;margin-bottom:3px;}.pdf-block{margin-bottom:12px;break-inside:avoid;}.pdf-table{width:100%;border-collapse:collapse;font-size:12px;}.pdf-table th,.pdf-table td{padding:5px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}.pdf-table tbody tr:nth-child(even){background:#f8fafc;}.pdf-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:32px;padding-top:10px;break-inside:avoid;font-size:12px;}.pdf-sig-box{text-align:center;}.pdf-sig-line{border-top:1px solid #64748b;width:72%;margin:0 auto 6px;}.no-print{text-align:center;margin-bottom:14px;}.btn{background:#047857;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}.pdf-cover-page{page-break-after:always;break-after:page;min-height:262mm;display:flex;align-items:stretch;justify-content:center;padding:6mm 0;box-sizing:border-box;}.pdf-cover-frame{width:100%;border:3px double #047857;border-radius:14px;padding:28px 26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 32%,#ffffff 72%,#fffbeb 100%);box-sizing:border-box;}.pdf-cover-emblem{width:76px;height:76px;margin:10px auto 16px;border-radius:50%;background:#ffffff;border:2px solid #d97706;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(4,120,87,0.12);}.pdf-cover-badge{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.6px;color:#065f46;background:#d1fae5;border:1px solid #6ee7b7;padding:5px 16px;border-radius:999px;margin-bottom:18px;}.pdf-cover-org{margin:0;font-size:28px;line-height:1.35;color:#064e3b;font-weight:900;}.pdf-cover-gold-line{width:96px;height:4px;background:linear-gradient(90deg,#d97706,#fbbf24,#d97706);border-radius:999px;margin:16px auto;}.pdf-cover-evt{font-size:18px;font-weight:700;color:#1e293b;margin-top:6px;}.pdf-cover-mid{margin:24px 0;}.pdf-cover-snap-title{font-size:12.5px;font-weight:800;color:#475569;margin-bottom:12px;letter-spacing:.3px;}.pdf-cover-snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:480px;margin:0 auto;}.pdf-cover-snap-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px rgba(15,23,42,0.04);}.pdf-cover-snap-lbl{font-size:12px;font-weight:700;color:#64748b;}.pdf-cover-snap-val{font-size:18px;font-weight:900;margin-top:4px;}.pdf-cover-meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;font-size:13px;color:#1e293b;line-height:1.8;max-width:480px;margin:0 auto 14px;}.pdf-cover-foot{font-size:11.5px;font-weight:700;color:#047857;letter-spacing:.4px;padding-top:10px;border-top:1px solid #cbd5e1;max-width:260px;margin:0 auto;}@media print{.no-print{display:none!important;}body{padding:0;}.pdf-cover-page{min-height:268mm;padding:0;}}</style></head><body><div class="no-print"><button class="btn" onclick="window.print()">🖨️ PDF সেভ / প্রিন্ট করুন</button></div>${inner}</body></html>`;
     }
 
     document.getElementById('pdfReportBtn').addEventListener('click', () => {
