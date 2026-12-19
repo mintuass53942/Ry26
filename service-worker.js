@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raygarh-kirtan-2026-v53';
+const CACHE_NAME = 'raygarh-kirtan-2026-v54';
 const ASSETS = [
   './',
   './index.html',

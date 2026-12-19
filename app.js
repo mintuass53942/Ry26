@@ -1974,7 +1974,8 @@
       }
     });
     const advOut = state.homeDateMode === 'all' ? getTotalUnsettledAdvance() : 0;
-    const bal = inc - exp - bankDep - advOut;
+    const advPay = state.homeDateMode === 'all' ? getTotalHandlerPayable() : 0;
+    const bal = inc - exp - bankDep - advOut + advPay;
 
     document.getElementById('homeIncomeVal').textContent = formatMoney(inc - advOut);
     document.getElementById('homeExpenseVal').textContent = formatMoney(exp);
@@ -2327,7 +2328,8 @@
     const bkOpen = Math.max(0, Number(state.extras.bankOpening) || 0);
     const bkBal = bkOpen + bkDepAll - bkWdrAll;
     const advOutAll = getTotalUnsettledAdvance();
-    const cashBal = inc - exp - bkDepAll - advOutAll;
+    const advPayAll = getTotalHandlerPayable();
+    const cashBal = inc - exp - bkDepAll - advOutAll + advPayAll;
 
     // Member Dues
     let mFixed = 0, mPaid = 0, mDue = 0;
@@ -3135,7 +3137,7 @@
     });
     document.getElementById('repIncome').textContent = formatMoney(inc - getTotalUnsettledAdvance());
     document.getElementById('repExpense').textContent = formatMoney(exp);
-    document.getElementById('repBalance').textContent = formatMoney(inc - exp - bankDepAll - getTotalUnsettledAdvance());
+    document.getElementById('repBalance').textContent = formatMoney(inc - exp - bankDepAll - getTotalUnsettledAdvance() + getTotalHandlerPayable());
 
     let memberDue = 0;
     (state.extras.memberDues || []).forEach((m) => {
@@ -3282,7 +3284,7 @@
     (state.extras.bankTxs || []).forEach((b) => {
       if (b.type === 'deposit') bkDep += Math.max(0, Number(b.amount) || 0);
     });
-    const expectedCash = incAll - expAll - bkDep - getTotalUnsettledAdvance();
+    const expectedCash = incAll - expAll - bkDep - getTotalUnsettledAdvance() + getTotalHandlerPayable();
     const diff = grandTotal - expectedCash;
 
     const expEl = document.getElementById('counterExpectedCash');
@@ -3997,7 +3999,7 @@
       (state.extras.bankTxs || []).forEach((b) => { if (b.type === 'deposit') bkDep += Math.max(0, Number(b.amount) || 0); });
       const advOutL = getTotalUnsettledAdvance();
       document.getElementById('repIncome').textContent = formatMoney(incAll - advOutL);
-      document.getElementById('repBalance').textContent = formatMoney(incAll - expAll - bkDep - advOutL);
+      document.getElementById('repBalance').textContent = formatMoney(incAll - expAll - bkDep - advOutL + getTotalHandlerPayable());
       let mDueL = 0, sDueL = 0, eDueL = 0, advDueL = 0;
       (state.extras.memberDues || []).forEach((m) => { mDueL += Math.max(0, (Number(m.fixed) || 0) - (Number(m.paid) || 0)); });
       (state.extras.purchases || []).forEach((p) => { sDueL += Math.max(0, (Number(p.fixed) || 0) - (Number(p.paid) || 0)); });
@@ -4581,7 +4583,7 @@
       });
       const bkOpen = Math.max(0, Number(state.extras.bankOpening) || 0);
       const bkBal = bkOpen + bkDep - bkWdr;
-      const cashBal = inc - exp - bkDep - getTotalUnsettledAdvance();
+      const cashBal = inc - exp - bkDep - getTotalUnsettledAdvance() + getTotalHandlerPayable();
 
       let mFixed = 0, mPaid = 0, mDue = 0;
       (state.extras.memberDues || []).forEach((m) => {
