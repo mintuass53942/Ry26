@@ -4479,6 +4479,7 @@
         if (state.extras.handlerAdvances) delete state.extras.handlerAdvances[key];
         if (state.extras.handlerSettlements) delete state.extras.handlerSettlements[key];
         if (state.extras.handlerExpenses) delete state.extras.handlerExpenses[key];
+        if (state.extras.handlerReimbursements) delete state.extras.handlerReimbursements[key];
         writeStorage(EXTRAS_KEY, state.extras);
         renderAll();
       }
