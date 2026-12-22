@@ -1946,6 +1946,13 @@
     `;
   }
 
+  function isEmergencyFundEntry(e) {
+    if (!e) return false;
+    if (e.linkedEmergencyId) return true;
+    const txt = `${e.personName || ''} ${e.expenseType || ''}`;
+    return /ইমারজেন্সি ফান্ড|emergency fund/i.test(txt);
+  }
+
   function renderHome() {
     const t = I18N[state.lang];
     document.getElementById('todayDateValue').textContent = formatTodayBanner();
@@ -1961,9 +1968,17 @@
     const list = getHomeFilteredEntries();
     let inc = 0;
     let exp = 0;
+    let rawInc = 0;
+    let rawExp = 0;
     list.forEach((e) => {
-      if (e.type === 'income') inc += Number(e.amount) || 0;
-      else exp += Number(e.amount) || 0;
+      const amt = Number(e.amount) || 0;
+      if (e.type === 'income') {
+        rawInc += amt;
+        if (!isEmergencyFundEntry(e)) inc += amt;
+      } else {
+        rawExp += amt;
+        if (!isEmergencyFundEntry(e)) exp += amt;
+      }
     });
     let bankDep = 0;
     (state.extras.bankTxs || []).forEach((b) => {
@@ -1974,7 +1989,7 @@
       }
     });
     const advOut = state.homeDateMode === 'all' ? getTotalUnsettledAdvance() : 0;
-    const bal = inc - exp - bankDep - advOut;
+    const bal = rawInc - rawExp - bankDep - advOut;
 
     document.getElementById('homeIncomeVal').textContent = formatMoney(inc - advOut);
     document.getElementById('homeExpenseVal').textContent = formatMoney(exp);
@@ -1988,7 +2003,7 @@
 
     // Home Budget Alert Banner (all 2026 expense vs budget)
     let allExp = 0;
-    state.entries.forEach((e) => { if (e.type === 'expense') allExp += Number(e.amount) || 0; });
+    state.entries.forEach((e) => { if (e.type === 'expense' && !isEmergencyFundEntry(e)) allExp += Number(e.amount) || 0; });
     const limit = Number(state.extras.budgetLimit) || 0;
     const hBanner = document.getElementById('homeBudgetAlertBanner');
     if (hBanner) {
@@ -2218,7 +2233,7 @@
 
   function renderCategoryBreakdown(type, containerId, color) {
     const t = I18N[state.lang];
-    const items = state.entries.filter((e) => e.type === type);
+    const items = state.entries.filter((e) => e.type === type && !isEmergencyFundEntry(e));
     const total = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
     const container = document.getElementById(containerId);
 
@@ -2275,9 +2290,9 @@
 
   function buildWhatsappReport() {
     const today = getTodayISO();
-    const list = state.waMode === 'today'
+    const list = (state.waMode === 'today'
       ? state.entries.filter((e) => e.date === today)
-      : state.entries;
+      : state.entries).filter((e) => !isEmergencyFundEntry(e));
 
     let inc = 0;
     let exp = 0;
@@ -3125,9 +3140,17 @@
   function renderReports() {
     let inc = 0;
     let exp = 0;
+    let rawInc = 0;
+    let rawExp = 0;
     state.entries.forEach((e) => {
-      if (e.type === 'income') inc += Number(e.amount) || 0;
-      else exp += Number(e.amount) || 0;
+      const amt = Number(e.amount) || 0;
+      if (e.type === 'income') {
+        rawInc += amt;
+        if (!isEmergencyFundEntry(e)) inc += amt;
+      } else {
+        rawExp += amt;
+        if (!isEmergencyFundEntry(e)) exp += amt;
+      }
     });
     let bankDepAll = 0;
     (state.extras.bankTxs || []).forEach((b) => {
@@ -3135,7 +3158,7 @@
     });
     document.getElementById('repIncome').textContent = formatMoney(inc - getTotalUnsettledAdvance());
     document.getElementById('repExpense').textContent = formatMoney(exp);
-    document.getElementById('repBalance').textContent = formatMoney(inc - exp - bankDepAll - getTotalUnsettledAdvance());
+    document.getElementById('repBalance').textContent = formatMoney(rawInc - rawExp - bankDepAll - getTotalUnsettledAdvance());
 
     let memberDue = 0;
     (state.extras.memberDues || []).forEach((m) => {
