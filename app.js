@@ -29,6 +29,7 @@
       { id: 'inc_other_villages', bn: 'বিভিন্ন গ্রামের প্রণামী', en: "Other Villages' Pronami" },
       { id: 'inc_prasad', bn: 'প্রসাদ ও ভোগ অনুদান', en: 'Prasad & Bhog Donation' },
       { id: 'inc_box', bn: 'প্রণামী বাক্স ও অস্থায়ী স্টল', en: 'Donation Box & Stalls' },
+      { id: 'inc_bank', bn: 'ব্যাংক উত্তোলন', en: 'Bank Withdrawal' },
       { id: 'inc_other', bn: 'অন্যান্য আয়', en: 'Other Income' }
     ],
     expense: [
@@ -1946,6 +1947,15 @@
     `;
   }
 
+  function getEffectiveCategoryId(e) {
+    if (!e) return '';
+    if (e.type === 'income' && !isEmergencyFundEntry(e)) {
+      const pTxt = `${e.personName || ''} ${e.expenseType || ''}`;
+      if (e.linkedBankId || /ব্যাংক উত্তোলন|bank withdraw/i.test(pTxt)) return 'inc_bank';
+    }
+    return e.category;
+  }
+
   function isEmergencyFundEntry(e) {
     if (!e) return false;
     if (e.linkedEmergencyId) return true;
@@ -2244,7 +2254,7 @@
 
     const map = {};
     items.forEach((e) => {
-      map[e.category] = (map[e.category] || 0) + (Number(e.amount) || 0);
+      const cid = getEffectiveCategoryId(e); map[cid] = (map[cid] || 0) + (Number(e.amount) || 0);
     });
 
     const rows = Object.entries(map).sort((a, b) => b[1] - a[1]);
@@ -2301,7 +2311,7 @@
 
     list.forEach((e) => {
       const amt = Number(e.amount) || 0;
-      const cat = getCategoryLabel(e.type, e.category);
+      const cat = getCategoryLabel(e.type, getEffectiveCategoryId(e));
       const detail = getEntryDetailText(e);
       if (e.type === 'income') {
         inc += amt;
@@ -4116,7 +4126,7 @@
           id: 'tx_' + Date.now() + '_bk',
           type: 'income',
           date,
-          category: 'inc_other',
+          category: 'inc_bank',
           personName: note ? `ব্যাংক উত্তোলন (${note})` : 'ব্যাংক উত্তোলন',
           expenseType: '',
           amount,
@@ -4641,7 +4651,7 @@
       const groupByCat = (type) => {
         const map = new Map();
         reportEntries.filter((e) => e.type === type).forEach((e) => {
-          const cat = getCategoryLabel(type, e.category);
+          const cat = getCategoryLabel(type, getEffectiveCategoryId(e));
           if (!map.has(cat)) map.set(cat, []);
           map.get(cat).push(e);
         });
