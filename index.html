@@ -132,7 +132,7 @@
           <h2 class="panel-title" data-i18n="handlerTitle">💵 ক্যাশ থেকে গ্রহণ ও ব্যয়ের হিসাব</h2>
           <button type="button" id="copyHandlerWaBtn" class="pill-btn" data-i18n="btnCopyHandlerWa">📋 কপি</button>
         </div>
-        <p class="handler-sub-note" data-i18n="handlerNote">ক্যাশিয়ারের কাছ থেকে নেওয়া টাকা ও তার ব্যয়ের বিবরণ দিলে বাকি টাকা দেবেন বা পাবেন তা দেখাবে।</p>
+        <p class="handler-sub-note" data-i18n="handlerNote">কোষাধ্যক্ষের কাছ থেকে নেওয়া টাকা ও তার ব্যয়ের বিবরণ দিলে বাকি টাকা দেবেন বা পাবেন তা দেখাবে।</p>
         <div class="filter-bar" style="margin-bottom:8px;">
           <div class="filter-row">
             <input type="text" id="handlerAdvanceName" class="text-input" list="memberNamesDatalist" placeholder="ব্যক্তির নাম (যেমন: শিপু)" autocomplete="off">
@@ -299,7 +299,7 @@
           <input type="text" id="newMemberNameInput" class="text-input" placeholder="নতুন সদস্যের নাম">
           <div class="filter-row">
             <input type="number" id="newMemberFixedInput" class="text-input" min="0" placeholder="নির্ধারিত (৳)">
-            <input type="number" id="newMemberPaidInput" class="text-input" min="0" placeholder="প্রাথমিক প্রদেয় (ঐচ্ছিক, নইলে আয় থেকে অটো)">
+            <input type="number" id="newMemberPaidInput" class="text-input" min="0" placeholder="প্রাথমিক পরিশোধিত (ঐচ্ছিক, নইলে আয় থেকে অটো)">
           </div>
           <button type="button" id="addMemberDueBtn" class="btn-outline" data-i18n="btnAddMember">+ সদস্য যোগ করুন</button>
         </div>
@@ -369,7 +369,7 @@
         <div class="filter-bar" style="margin-bottom:6px;">
           <div class="filter-row">
             <select id="expDueCatSelect" class="select-input"></select>
-            <input type="text" id="expDuePersonInput" class="text-input" list="memberNamesDatalist" placeholder="বকেয়াকারীর নাম (যে বকেয়া করেছে)" autocomplete="off">
+            <input type="text" id="expDuePersonInput" class="text-input" list="memberNamesDatalist" placeholder="পাওনাদারের নাম (যাঁর কাছে বকেয়া আছে)" autocomplete="off">
           </div>
           <div class="filter-row">
             <input type="text" id="expDueDescInput" class="text-input" placeholder="বকেয়ার বিবরণ (দোকান/মালামাল)">
@@ -722,7 +722,7 @@
       </div>
       <div class="filter-row" style="margin-bottom:10px;">
         <div>
-          <label class="form-label" for="cashierNameInput" data-i18n="lblCashierName">ক্যাশিয়ারের নাম</label>
+          <label class="form-label" for="cashierNameInput" data-i18n="lblCashierName">কোষাধ্যক্ষের নাম</label>
           <input type="text" id="cashierNameInput" class="text-input" placeholder="নাম লিখুন">
         </div>
         <div>
@@ -730,14 +730,35 @@
           <input type="tel" id="cashierPhoneInput" class="text-input" placeholder="01XXXXXXXXX">
         </div>
       </div>
-      <div class="filter-row" style="margin-bottom:14px;">
+      <div class="filter-row" style="margin-bottom:12px;">
         <div>
-          <label class="form-label" for="asstCashierNameInput" data-i18n="lblAsstCashierName">সহকারী ক্যাশিয়ারের নাম</label>
+          <label class="form-label" for="asstCashierNameInput" data-i18n="lblAsstCashierName">সহকারী কোষাধ্যক্ষের নাম</label>
           <input type="text" id="asstCashierNameInput" class="text-input" placeholder="নাম লিখুন">
         </div>
         <div>
           <label class="form-label" for="asstCashierPhoneInput" data-i18n="lblAsstCashierPhone">মোবাইল (ঐচ্ছিক)</label>
           <input type="tel" id="asstCashierPhoneInput" class="text-input" placeholder="01XXXXXXXXX">
+        </div>
+      </div>
+      <div style="border-top:1px dashed var(--border-color);padding-top:10px;margin-bottom:8px;font-size:0.82rem;font-weight:700;color:var(--primary-color);" data-i18n="lblAcctSection">হিসাব পরিচালনা ও মূল দায়িত্বপ্রাপ্ত (ঐচ্ছিক)</div>
+      <div class="filter-row" style="margin-bottom:10px;">
+        <div>
+          <label class="form-label" for="acct1NameInput" data-i18n="lblAcct1Name">হিসাব পরিচালনায় (১)</label>
+          <input type="text" id="acct1NameInput" class="text-input" placeholder="নাম লিখুন">
+        </div>
+        <div>
+          <label class="form-label" for="acct1PhoneInput" data-i18n="lblAcct1Phone">মোবাইল (ঐচ্ছিক)</label>
+          <input type="tel" id="acct1PhoneInput" class="text-input" placeholder="01XXXXXXXXX">
+        </div>
+      </div>
+      <div class="filter-row" style="margin-bottom:14px;">
+        <div>
+          <label class="form-label" for="acct2NameInput" data-i18n="lblAcct2Name">হিসাব পরিচালনায় (২)</label>
+          <input type="text" id="acct2NameInput" class="text-input" placeholder="নাম লিখুন">
+        </div>
+        <div>
+          <label class="form-label" for="acct2PhoneInput" data-i18n="lblAcct2Phone">মোবাইল (ঐচ্ছিক)</label>
+          <input type="tel" id="acct2PhoneInput" class="text-input" placeholder="01XXXXXXXXX">
         </div>
       </div>
       <div class="quick-actions" style="margin-bottom:0;">

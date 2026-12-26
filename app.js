@@ -166,7 +166,7 @@
       lblCollectorName: 'প্রণামী আদায়কারী (ঐচ্ছিক)',
       handlerTitle: '💵 ক্যাশ থেকে গ্রহণ ও ব্যয়ের হিসাব',
       btnCopyHandlerWa: '📋 কপি',
-      handlerNote: 'ক্যাশিয়ারের কাছ থেকে নেওয়া টাকা ও তার ব্যয়ের বিবরণ দিলে বাকি টাকা দেবেন বা পাবেন তা দেখাবে।',
+      handlerNote: 'কোষাধ্যক্ষের কাছ থেকে নেওয়া টাকা ও তার ব্যয়ের বিবরণ দিলে বাকি টাকা দেবেন বা পাবেন তা দেখাবে।',
       btnAddHandlerAdv: '+ ক্যাশ থেকে গ্রহণ যোগ করুন',
       toastHandlerCopied: 'ক্যাশ গ্রহণ ও ব্যয়ের হিসাব কপি হয়েছে!',
       collectorPlaceholder: 'যেমন: শিপু / প্রভাস',
@@ -199,10 +199,15 @@
       sanghaModalTitle: 'সংঘ ও হিসাবের শিরোনাম পরিবর্তন',
       lblSanghaName: 'সংঘ / প্রতিষ্ঠানের নাম',
       lblEventTitle: 'অনুষ্ঠান / আয়-ব্যয় শিরোনাম',
-      lblCashierName: 'ক্যাশিয়ারের নাম',
+      lblCashierName: 'কোষাধ্যক্ষের নাম',
       lblCashierPhone: 'মোবাইল (ঐচ্ছিক)',
-      lblAsstCashierName: 'সহকারী ক্যাশিয়ারের নাম',
+      lblAsstCashierName: 'সহকারী কোষাধ্যক্ষের নাম',
       lblAsstCashierPhone: 'মোবাইল (ঐচ্ছিক)',
+      lblAcctSection: 'হিসাব পরিচালনা ও মূল দায়িত্বপ্রাপ্ত (ঐচ্ছিক)',
+      lblAcct1Name: 'হিসাব পরিচালনায় (১)',
+      lblAcct1Phone: 'মোবাইল (ঐচ্ছিক)',
+      lblAcct2Name: 'হিসাব পরিচালনায় (২)',
+      lblAcct2Phone: 'মোবাইল (ঐচ্ছিক)',
       btnSaveSangha: 'সংরক্ষণ করুন',
       toastSanghaSaved: 'সংঘের নাম হালনাগাদ করা হয়েছে।',
       installApp: 'অ্যাপ ইনস্টল'
@@ -364,6 +369,11 @@
       lblCashierPhone: 'Mobile (Optional)',
       lblAsstCashierName: 'Assistant Cashier Name',
       lblAsstCashierPhone: 'Mobile (Optional)',
+      lblAcctSection: 'Accounts & Operations Team (Optional)',
+      lblAcct1Name: 'Accounts Lead (1)',
+      lblAcct1Phone: 'Mobile (Optional)',
+      lblAcct2Name: 'Accounts Lead (2)',
+      lblAcct2Phone: 'Mobile (Optional)',
       btnSaveSangha: 'Save Name',
       toastSanghaSaved: 'Sangha name updated.',
       installApp: 'Install App'
@@ -1683,6 +1693,10 @@
       cashierPhone: typeof savedExtras.cashierPhone === 'string' ? savedExtras.cashierPhone : '',
       asstCashierName: typeof savedExtras.asstCashierName === 'string' ? savedExtras.asstCashierName : '',
       asstCashierPhone: typeof savedExtras.asstCashierPhone === 'string' ? savedExtras.asstCashierPhone : '',
+      acct1Name: typeof savedExtras.acct1Name === 'string' ? savedExtras.acct1Name : '',
+      acct1Phone: typeof savedExtras.acct1Phone === 'string' ? savedExtras.acct1Phone : '',
+      acct2Name: typeof savedExtras.acct2Name === 'string' ? savedExtras.acct2Name : '',
+      acct2Phone: typeof savedExtras.acct2Phone === 'string' ? savedExtras.acct2Phone : '',
       handlerSettlements: savedExtras.handlerSettlements && typeof savedExtras.handlerSettlements === 'object' ? savedExtras.handlerSettlements : {},
       handlerAdvances: savedExtras.handlerAdvances && typeof savedExtras.handlerAdvances === 'object' ? savedExtras.handlerAdvances : {},
       handlerNames: savedExtras.handlerNames && typeof savedExtras.handlerNames === 'object' ? savedExtras.handlerNames : {},
@@ -2117,7 +2131,7 @@
             kind: 'receivable',
             badge: state.lang === 'en' ? 'Member Due' : 'সদস্য প্রণামী বকেয়া',
             title: m.name,
-            meta: `${state.lang === 'en' ? 'Fixed' : 'নির্ধারিত'}: ${formatMoney(fx)} | ${state.lang === 'en' ? 'Paid' : 'প্রদেয়'}: ${formatMoney(pd)}`,
+            meta: `${state.lang === 'en' ? 'Fixed' : 'নির্ধারিত'}: ${formatMoney(fx)} | ${state.lang === 'en' ? 'Paid' : 'পরিশোধিত'}: ${formatMoney(pd)}`,
             amount: du
           });
         }
@@ -2362,7 +2376,7 @@
       const pd = Math.max(0, Number(m.paid) || 0);
       const du = Math.max(0, fx - pd);
       mFixed += fx; mPaid += pd; mDue += du;
-      mLines.push(`   • ${toDigits(i + 1)}. ${m.name} — নির্ধারিত: ${formatMoney(fx)} | প্রদেয়: ${formatMoney(pd)} | বকেয়া: ${formatMoney(du)}`);
+      mLines.push(`   • ${toDigits(i + 1)}. ${m.name} — নির্ধারিত: ${formatMoney(fx)} | পরিশোধিত: ${formatMoney(pd)} | বকেয়া: ${formatMoney(du)}`);
     });
 
     // Puja & Bhog Sale Dues
@@ -2442,7 +2456,7 @@
 
     if (mLines.length) {
       sections.push(`──────────────────`);
-      sections.push(`👥 *সদস্যদের নির্ধারিত প্রণামী ও বকেয়া* (নির্ধারিত: ${formatMoney(mFixed)} | প্রদেয়: ${formatMoney(mPaid)} | বকেয়া: ${formatMoney(mDue)})`);
+      sections.push(`👥 *সদস্যদের নির্ধারিত প্রণামী ও বকেয়া* (নির্ধারিত: ${formatMoney(mFixed)} | পরিশোধিত: ${formatMoney(mPaid)} | বকেয়া: ${formatMoney(mDue)})`);
       sections.push(...mLines);
     }
 
@@ -2495,11 +2509,19 @@
     const cPhone = (state.extras.cashierPhone || '').trim();
     const aName = (state.extras.asstCashierName || '').trim();
     const aPhone = (state.extras.asstCashierPhone || '').trim();
-    if (cName || aName) {
+    const ac1NameW = (state.extras.acct1Name || '').trim();
+    const ac1PhoneW = (state.extras.acct1Phone || '').trim();
+    const ac2NameW = (state.extras.acct2Name || '').trim();
+    const ac2PhoneW = (state.extras.acct2Phone || '').trim();
+    if (cName || aName || ac1NameW || ac2NameW) {
       sections.push(`──────────────────`);
-      sections.push(`✍️ *হিসাব পরিচালনায়:*`);
-      if (cName) sections.push(`   • *ক্যাশিয়ার:* ${cName}${cPhone ? ' (' + cPhone + ')' : ''}`);
-      if (aName) sections.push(`   • *সহকারী ক্যাশিয়ার:* ${aName}${aPhone ? ' (' + aPhone + ')' : ''}`);
+      sections.push(`✍️ *হিসাব ও দায়িত্বে:*`);
+      if (cName) sections.push(`   • *কোষাধ্যক্ষ:* ${cName}${cPhone ? ' (' + cPhone + ')' : ''}`);
+      if (aName) sections.push(`   • *সহকারী কোষাধ্যক্ষ:* ${aName}${aPhone ? ' (' + aPhone + ')' : ''}`);
+      const opsList = [];
+      if (ac1NameW) opsList.push(`${ac1NameW}${ac1PhoneW ? ' (' + ac1PhoneW + ')' : ''}`);
+      if (ac2NameW) opsList.push(`${ac2NameW}${ac2PhoneW ? ' (' + ac2PhoneW + ')' : ''}`);
+      if (opsList.length) sections.push(`   • *হিসাব পরিচালনায়:* ${opsList.join(', ')}`);
     }
 
     return sections.join('\n');
@@ -2610,7 +2632,7 @@
     }
 
     const lblFixed = state.lang === 'en' ? 'Fixed (৳)' : 'নির্ধারিত (৳)';
-    const lblPaid = state.lang === 'en' ? 'Paid (Auto ৳)' : 'প্রদেয় (অটো ৳)';
+    const lblPaid = state.lang === 'en' ? 'Paid (Auto ৳)' : 'পরিশোধিত (অটো ৳)';
 
     listEl.innerHTML = items.map((m, idx) => {
       const fx = Math.max(0, Number(m.fixed) || 0);
@@ -3116,7 +3138,7 @@
               <input type="number" min="0" class="member-mini-input" data-handler-advance="${escapeHtml(r.key)}" value="${r.advance || ''}" placeholder="0">
             </div>
             <div>
-              <label class="member-mini-label">${escapeHtml(state.lang === 'en' ? 'Returned to Cashier (৳)' : 'ক্যাশিয়ারকে জমা (৳)')}</label>
+              <label class="member-mini-label">${escapeHtml(state.lang === 'en' ? 'Returned to Cashier (৳)' : 'কোষাধ্যক্ষকে জমা (৳)')}</label>
               <input type="number" min="0" class="member-mini-input" data-handler-settle="${escapeHtml(r.key)}" value="${r.handedOver || ''}" placeholder="0">
             </div>
           </div>
@@ -3783,6 +3805,14 @@
       if (cPhoneInp) cPhoneInp.value = state.extras.cashierPhone || '';
       if (aNameInp) aNameInp.value = state.extras.asstCashierName || '';
       if (aPhoneInp) aPhoneInp.value = state.extras.asstCashierPhone || '';
+      const ac1N = document.getElementById('acct1NameInput');
+      const ac1P = document.getElementById('acct1PhoneInput');
+      const ac2N = document.getElementById('acct2NameInput');
+      const ac2P = document.getElementById('acct2PhoneInput');
+      if (ac1N) ac1N.value = state.extras.acct1Name || '';
+      if (ac1P) ac1P.value = state.extras.acct1Phone || '';
+      if (ac2N) ac2N.value = state.extras.acct2Name || '';
+      if (ac2P) ac2P.value = state.extras.acct2Phone || '';
       document.getElementById('sanghaNameModal').classList.add('open');
     };
     const closeSanghaModal = () => {
@@ -3803,6 +3833,10 @@
       state.extras.cashierPhone = (document.getElementById('cashierPhoneInput')?.value || '').trim();
       state.extras.asstCashierName = (document.getElementById('asstCashierNameInput')?.value || '').trim();
       state.extras.asstCashierPhone = (document.getElementById('asstCashierPhoneInput')?.value || '').trim();
+      state.extras.acct1Name = (document.getElementById('acct1NameInput')?.value || '').trim();
+      state.extras.acct1Phone = (document.getElementById('acct1PhoneInput')?.value || '').trim();
+      state.extras.acct2Name = (document.getElementById('acct2NameInput')?.value || '').trim();
+      state.extras.acct2Phone = (document.getElementById('acct2PhoneInput')?.value || '').trim();
       writeStorage(EXTRAS_KEY, state.extras);
       closeSanghaModal();
       applyLanguage();
@@ -3975,7 +4009,7 @@
       });
       lines.push('──────────────────');
       lines.push(`মোট নির্ধারিত: ${formatMoney(totalFixed)}`);
-      lines.push(`মোট প্রদেয়: ${formatMoney(totalPaid)}`);
+      lines.push(`মোট পরিশোধিত: ${formatMoney(totalPaid)}`);
       lines.push(`*মোট বকেয়া: ${formatMoney(totalDue)}*`);
       const text = lines.join('\n');
       try {
@@ -4523,7 +4557,7 @@
         lines.push('• ক্যাশ থেকে গ্রহণের কোনো হিসাব নেই।');
       } else {
         hRows.forEach((r, i) => {
-          const balTxt = r.balance === 0 ? 'মিলেছে (৳০)' : (r.balance > 0 ? `ক্যাশিয়ারকে দেবেন: ${formatMoney(r.balance)}` : `ক্যাশিয়ার থেকে পাবেন: ${formatMoney(Math.abs(r.balance))}`);
+          const balTxt = r.balance === 0 ? 'মিলেছে (৳০)' : (r.balance > 0 ? `কোষাধ্যক্ষকে দেবেন: ${formatMoney(r.balance)}` : `কোষাধ্যক্ষ থেকে পাবেন: ${formatMoney(Math.abs(r.balance))}`);
           lines.push(`${toDigits(i + 1)}. *${r.name}* — গ্রহণ: ${formatMoney(r.advance)} | মোট ব্যয়: ${formatMoney(r.spent)} | জমা: ${formatMoney(r.handedOver)} | ${balTxt}`);
           r.items.forEach((it) => {
             lines.push(`   • ${it.desc}: ${formatMoney(it.amount)}`);
@@ -4717,7 +4751,7 @@
           const du = Math.max(0, fx - pd);
           return `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td style="font-weight:600;">${escapeHtml(m.name)}</td><td style="text-align:right;">${escapeHtml(formatMoney(fx))}</td><td style="text-align:right;color:#059669;font-weight:700;">${escapeHtml(formatMoney(pd))}</td><td style="text-align:right;color:${du > 0 ? '#e11d48' : '#059669'};font-weight:800;">${escapeHtml(formatMoney(du))}</td></tr>`;
         }).join('');
-        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#0d9488;">👥 সদস্যদের নির্ধারিত প্রণামী ও বকেয়া</h3><table class="pdf-table"><thead><tr style="background:#f0fdfa;"><th>ক্রম</th><th>সদস্যের নাম</th><th style="text-align:right;">নির্ধারিত</th><th style="text-align:right;">প্রদেয়</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f8fafc;font-weight:800;"><td colspan="2">সর্বমোট</td><td style="text-align:right;">${escapeHtml(formatMoney(mFixed))}</td><td style="text-align:right;color:#059669;">${escapeHtml(formatMoney(mPaid))}</td><td style="text-align:right;color:#e11d48;">${escapeHtml(formatMoney(mDue))}</td></tr></tfoot></table></div>`;
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#0d9488;">👥 সদস্যদের নির্ধারিত প্রণামী ও বকেয়া</h3><table class="pdf-table"><thead><tr style="background:#f0fdfa;"><th>ক্রম</th><th>সদস্যের নাম</th><th style="text-align:right;">নির্ধারিত</th><th style="text-align:right;">পরিশোধিত</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f8fafc;font-weight:800;"><td colspan="2">সর্বমোট</td><td style="text-align:right;">${escapeHtml(formatMoney(mFixed))}</td><td style="text-align:right;color:#059669;">${escapeHtml(formatMoney(mPaid))}</td><td style="text-align:right;color:#e11d48;">${escapeHtml(formatMoney(mDue))}</td></tr></tfoot></table></div>`;
       })() : '';
 
       const saleSection = (state.extras.purchases || []).length ? (() => {
@@ -4732,7 +4766,7 @@
 
       const expDueSection = (state.extras.expenseDues || []).filter((d) => Number(d.amount) > 0).length ? (() => {
         const rows = state.extras.expenseDues.filter((d) => Number(d.amount) > 0).map((d, i) => `<tr><td style="width:32px;color:#64748b;">${toDigits(i + 1)}.</td><td>${escapeHtml(getCategoryLabel('expense', d.category))}</td><td>${escapeHtml(d.personName || '—')}</td><td style="font-weight:600;">${escapeHtml(d.desc)}</td><td style="text-align:right;color:#e11d48;font-weight:800;">${escapeHtml(formatMoney(d.amount))}</td></tr>`).join('');
-        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#e11d48;">🧾 ব্যয়ের খাতভিত্তিক বকেয়া (মোট: ${escapeHtml(formatMoney(eDue))})</h3><table class="pdf-table"><thead><tr style="background:#fff1f2;"><th>ক্রম</th><th>খাত</th><th>বকেয়াকারী</th><th>বিবরণ</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        return `<div class="pdf-block"><h3 class="pdf-sec-title" style="border-left-color:#e11d48;">🧾 ব্যয়ের খাতভিত্তিক বকেয়া (মোট: ${escapeHtml(formatMoney(eDue))})</h3><table class="pdf-table"><thead><tr style="background:#fff1f2;"><th>ক্রম</th><th>খাত</th><th>পাওনাদার</th><th>বিবরণ</th><th style="text-align:right;">বকেয়া</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       })() : '';
 
       const bankSection = (bkOpen > 0 || (state.extras.bankTxs || []).length) ? (() => {
@@ -4802,10 +4836,30 @@
         const cPhone = (state.extras.cashierPhone || '').trim();
         const aName = (state.extras.asstCashierName || '').trim();
         const aPhone = (state.extras.asstCashierPhone || '').trim();
+        const ac1N = (state.extras.acct1Name || '').trim();
+        const ac1P = (state.extras.acct1Phone || '').trim();
+        const ac2N = (state.extras.acct2Name || '').trim();
+        const ac2P = (state.extras.acct2Phone || '').trim();
+        const opsRow = (ac1N || ac2N) ? `
+          <div style="margin-top:22px;padding-top:10px;border-top:1px dashed #cbd5e1;break-inside:avoid;">
+            <div style="text-align:center;font-size:11.5px;font-weight:800;color:#047857;margin-bottom:24px;">হিসাব পরিচালনা ও সার্বিক বাস্তবায়নে</div>
+            <div class="pdf-sig-grid" style="margin-top:0;padding-top:0;">
+              <div class="pdf-sig-box">
+                <div class="pdf-sig-line"></div>
+                <div style="font-weight:700;">${escapeHtml(ac1N || '........................')}</div>
+                ${ac1P ? `<div style="color:#475569;font-size:11px;">📞 ${escapeHtml(ac1P)}</div>` : ''}
+              </div>
+              <div class="pdf-sig-box">
+                <div class="pdf-sig-line"></div>
+                <div style="font-weight:700;">${escapeHtml(ac2N || '........................')}</div>
+                ${ac2P ? `<div style="color:#475569;font-size:11px;">📞 ${escapeHtml(ac2P)}</div>` : ''}
+              </div>
+            </div>
+          </div>` : '';
         return `<div class="pdf-sig-grid pdf-sig-grid-3">
           <div class="pdf-sig-box">
             <div class="pdf-sig-line"></div>
-            <div style="font-weight:800;color:#064e3b;">ক্যাশিয়ার</div>
+            <div style="font-weight:800;color:#064e3b;">কোষাধ্যক্ষ</div>
             <div style="margin-top:2px;font-weight:700;">${escapeHtml(cName || '........................')}</div>
             ${cPhone ? `<div style="color:#475569;font-size:11px;">📞 ${escapeHtml(cPhone)}</div>` : ''}
           </div>
@@ -4814,11 +4868,11 @@
           </div>
           <div class="pdf-sig-box">
             <div class="pdf-sig-line"></div>
-            <div style="font-weight:800;color:#064e3b;">সহকারী ক্যাশিয়ার</div>
+            <div style="font-weight:800;color:#064e3b;">সহকারী কোষাধ্যক্ষ</div>
             <div style="margin-top:2px;font-weight:700;">${escapeHtml(aName || '........................')}</div>
             ${aPhone ? `<div style="color:#475569;font-size:11px;">📞 ${escapeHtml(aPhone)}</div>` : ''}
           </div>
-        </div>`;
+        </div>${opsRow}`;
       })();
 
       const cNameCov = (state.extras.cashierName || '').trim();
@@ -4867,8 +4921,18 @@
               <div class="pdf-cover-bottom">
                 <div class="pdf-cover-meta-row">
                   <div class="pdf-cover-meta">
-                    <div><strong>ক্যাশিয়ার:</strong> ${escapeHtml(cNameCov || '........................')}${cPhoneCov ? ` (${escapeHtml(cPhoneCov)})` : ''}</div>
-                    <div><strong>সহকারী ক্যাশিয়ার:</strong> ${escapeHtml(aNameCov || '........................')}${aPhoneCov ? ` (${escapeHtml(aPhoneCov)})` : ''}</div>
+                    <div><strong>কোষাধ্যক্ষ:</strong> ${escapeHtml(cNameCov || '........................')}${cPhoneCov ? ` (${escapeHtml(cPhoneCov)})` : ''}</div>
+                    <div><strong>সহকারী কোষাধ্যক্ষ:</strong> ${escapeHtml(aNameCov || '........................')}${aPhoneCov ? ` (${escapeHtml(aPhoneCov)})` : ''}</div>
+                    ${(() => {
+                      const o1 = (state.extras.acct1Name || '').trim();
+                      const o1p = (state.extras.acct1Phone || '').trim();
+                      const o2 = (state.extras.acct2Name || '').trim();
+                      const o2p = (state.extras.acct2Phone || '').trim();
+                      const parts = [];
+                      if (o1) parts.push(`${escapeHtml(o1)}${o1p ? ` (${escapeHtml(o1p)})` : ''}`);
+                      if (o2) parts.push(`${escapeHtml(o2)}${o2p ? ` (${escapeHtml(o2p)})` : ''}`);
+                      return parts.length ? `<div><strong>হিসাব পরিচালনায়:</strong> ${parts.join(', ')}</div>` : '';
+                    })()}
                     <div><strong>প্রতিবেদনের তারিখ:</strong> ${escapeHtml(formatTodayBanner())}</div>
                   </div>
                   <div class="pdf-cover-seal-wrap">
